@@ -385,33 +385,6 @@ input[type=range]{width:100%;accent-color:var(--acento)}
 .t-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--coral),var(--acento));transition:width .4s}
 .t-tip .btn{min-height:46px;font-size:14.5px}
 .t-tap{font-size:12px;color:var(--texto3);display:flex;align-items:center;gap:6px}
-/* ---------- Encuesta Likert ---------- */
-.lk{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:18px;background:var(--sup);border:1.5px solid var(--borde);box-shadow:0 6px 18px rgba(46,38,64,.05);transition:border-color .2s,box-shadow .2s}
-.lk.miss{border-color:var(--peligro);box-shadow:0 0 0 4px var(--peligro-claro)}
-.lk .q{font-weight:600;font-size:15px;line-height:1.4}
-.lk .qn{font-size:11px;font-weight:700;color:var(--texto3);letter-spacing:.08em}
-.lkr{display:flex;gap:6px}
-.lkr button{flex:1;height:48px;border-radius:12px;border:2px solid var(--borde);border-bottom:5px solid var(--lc);background:var(--sup);font-weight:800;font-size:16px;display:grid;place-items:center;transition:all .15s;color:var(--texto2)}
-.lkr button:active{transform:scale(.92)}
-.lkr button.on{background:var(--lc);border-color:var(--lc);color:#fff;transform:translateY(-2px);box-shadow:0 6px 14px rgba(46,38,64,.18)}
-.lkl{display:flex;justify-content:space-between;font-size:11px;color:var(--texto3);font-weight:600}
-.lksel{font-size:13px;font-weight:700;min-height:18px}
-.l1{--lc:#D9534F}.l2{--lc:#E8873A}.l3{--lc:#C99A1E}.l4{--lc:#3E9E6E}.l5{--lc:#4A79C2}
-.dimh{display:flex;align-items:center;gap:12px}
-.dimh .ico{width:52px;height:52px;border-radius:16px}
-.letter{font-family:var(--f-titulo);font-weight:800;font-size:22px;line-height:1}
-.resbar{display:flex;flex-direction:column;gap:6px}
-.resbar .bar{height:12px;border-radius:6px;background:var(--fondo);overflow:hidden}
-.resbar .bar i{display:block;height:100%;border-radius:6px;transition:width .8s}
-.micro{background:var(--sup);border:1px solid var(--borde);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;width:100%;text-align:left;box-shadow:0 6px 18px rgba(46,38,64,.05)}
-.micro .lkr button{height:42px}
-.encbtn{display:flex;align-items:center;gap:14px;padding:16px;border-radius:20px;text-decoration:none;color:#fff;background:linear-gradient(120deg,var(--coral) 0%,var(--acento) 55%,var(--primario) 100%);box-shadow:0 10px 24px rgba(138,80,130,.32);min-height:76px;transition:transform .12s}
-.encbtn:active{transform:scale(.98)}
-.encbtn b{display:block;font-family:var(--f-titulo);font-size:17px}
-.encbtn span span,.encbtn .grow>span{font-size:12.5px;opacity:.92}
-.encbtn .eico{width:48px;height:48px;border-radius:15px;background:rgba(255,255,255,.2);display:grid;place-items:center;flex-shrink:0}
-.encbtn .ego{width:34px;height:34px;border-radius:50%;background:#fff;color:var(--acento);display:grid;place-items:center;flex-shrink:0}
-.promo{flex-direction:row!important;align-items:center;background:linear-gradient(135deg,var(--coral-claro),var(--acento-claro))!important;border-color:transparent!important}
 </style>
 
 </head>
@@ -422,10 +395,10 @@ input[type=range]{width:100%;accent-color:var(--acento)}
     <h1>Prueba la app como lo haría un usuario real</h1>
     <p>Todo es interactivo: formularios con validación, temporizadores, escaneo de QR simulado y seguimiento en vivo. Los datos son de ejemplo y se guardan solo en este navegador.</p>
     <div class="tareas">
-      <h2>Tareas sugeridas para el SUS</h2>
+      <h2>Tareas sugeridas para probar</h2>
       <div class="tarea-rol"><b>Primera vez</b><ol><li>Elegir un rol y completar el tutorial guiado.</li></ol></div>
-      <div class="tarea-rol"><b>Donante</b><ol><li>Donar 5 kg de alimentos y pedir que un voluntario los recoja.</li><li>Seguir en vivo una donación en camino.</li><li>Donar S/ 50 a una campaña con tarjeta.</li><li>Responder la encuesta de donantes (botón en Inicio).</li></ol></div>
-      <div class="tarea-rol"><b>Voluntario</b><ol><li>Aceptar una solicitud antes de que venza.</li><li>Completar la recolección hasta la entrega.</li><li>Responder la encuesta de voluntarios (botón en Solicitudes).</li></ol></div>
+      <div class="tarea-rol"><b>Donante</b><ol><li>Donar 5 kg de alimentos y pedir que un voluntario los recoja.</li><li>Seguir en vivo una donación en camino.</li><li>Donar S/ 50 a una campaña con tarjeta.</li></ol></div>
+      <div class="tarea-rol"><b>Voluntario</b><ol><li>Aceptar una solicitud antes de que venza.</li><li>Completar la recolección hasta la entrega.</li></ol></div>
       <div class="tarea-rol"><b>Encargado</b><ol><li>Escanear el QR de una donación y confirmar la recepción.</li><li>Cambiar el horario del punto de acopio.</li></ol></div>
     </div>
     <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn-sm" data-a="resetDemo">Reiniciar la demo</button><a class="btn-sm p" href="admin.html" target="_blank" rel="noopener" style="text-decoration:none">Panel web del Administrador</a></div>
@@ -569,7 +542,6 @@ function seed(){
         {id:'DON-2026-05F8C1',cat:'abrigo',cant:4,donante:'Pedro L.',por:'Luis M. (voluntario)',h:'09:45',f:'Hoy'},
         {id:'DON-2026-04B3A7',cat:'ropa',cant:15,donante:'Lucía V.',por:'Lo trajo el donante',h:'17:30',f:'Ayer'},
         {id:'DON-2026-04A1E0',cat:'agua',cant:30,donante:'Grupo Scout 21',por:'Lo trajo el donante',h:'15:05',f:'Ayer'}]},
-    encResp:{donante:[],voluntario:[]},micro:[],
     prefs:{push:true,correo:true,sms:false}
   };
 }
@@ -582,7 +554,6 @@ let saveT;
 function save(){if(T||DEMO)return;clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},200)}
 const D={}; // borradores de formularios (en memoria)
 let T=null; // tutorial guiado activo
-S.encResp=S.encResp||{donante:[],voluntario:[]};S.micro=S.micro||[];
 
 /* ================= Navegación ================= */
 let stack=[];
@@ -823,7 +794,6 @@ SC['d-inicio']=()=>{
   const n=S.user.nombre.split(' ')[0];
   return `${hdr(`Hola, ${esc(n)}`,{back:false,sub:'Arequipa · '+fecha(),lead:`<span class="logo-s">${LOGO(32)}</span>`})}<div class="content">
     <button class="alertb" data-a="go" data-to="d-campana" data-p="c1">${ic('alert',20)}<span class="grow">Emergencia activa: huaico en Cayma. Se necesita agua y alimentos.</span>${ic('chev',18)}</button>
-    ${encBtn('donante')}
     ${act?`<div class="hero"><div class="row between">${chipE(act.estado)}<span class="small code" style="opacity:.85">${act.id}</span></div>
       <div><div style="font-family:var(--f-titulo);font-size:19px;font-weight:700">${catOf(act.cat).n} · ${act.cant} ${catOf(act.cat).u}</div><div class="small" style="opacity:.9">${heroTxt(act)}</div></div>
       ${['EN_RUTA','ACEPTADA'].includes(act.estado)?`<div class="prog" style="background:rgba(255,255,255,.25)"><i data-prog="${act.id}" style="width:${progTotal(act)*100}%;background:#fff"></i></div>`:''}
@@ -1055,7 +1025,7 @@ SC.perfil=()=>{
    :`<button class="li" data-a="go" data-to="d-campanas"><span class="ico c">${ic('heart')}</span><span class="grow"><span class="t1" style="display:block">Campañas</span><span class="t2">${S.pagos.length} donaciones en dinero</span></span>${ic('chev',18)}</button>`;
   return `${hdr('Perfil',{back:false})}<div class="content">
     <div class="card" style="flex-direction:row;align-items:center;gap:14px"><span class="av">${ini}</span><div class="grow"><b style="font-size:17px;font-family:var(--f-titulo)">${esc(u.nombre)}</b><div class="small muted">${esc(u.correo)}</div><span class="chip pur plain" style="margin-top:6px">${ROL_N[S.rol]}</span></div><button class="ibtn" data-a="go" data-to="perfil-ed" aria-label="Editar perfil">${ic('edit',20)}</button></div>
-    <div class="list">${encLink()}${extra}
+    <div class="list">${extra}
       <button class="li" data-a="go" data-to="perfil-ed"><span class="ico">${ic('user')}</span><span class="grow"><span class="t1" style="display:block">Mis datos</span><span class="t2">Nombre, correo y celular</span></span>${ic('chev',18)}</button>
       <button class="li" data-a="go" data-to="ajustes"><span class="ico b">${ic('bell')}</span><span class="grow"><span class="t1" style="display:block">Notificaciones</span><span class="t2">${[S.prefs.push&&'Push',S.prefs.correo&&'Correo',S.prefs.sms&&'SMS'].filter(Boolean).join(', ')||'Desactivadas'}</span></span>${ic('chev',18)}</button>
       <button class="li" data-a="privacidad"><span class="ico t">${ic('shield')}</span><span class="grow"><span class="t1" style="display:block">Privacidad y datos personales</span><span class="t2">Ley N.° 29733</span></span>${ic('chev',18)}</button>
@@ -1118,7 +1088,6 @@ SC['v-sol']=()=>{
     </div>`};
   return `${hdr('Solicitudes',{back:false,sub:'Radio de búsqueda: 5 km · Cayma',lead:`<span class="logo-s">${LOGO(32)}</span>`})}<div class="content">
     <div class="card" style="flex-direction:row;align-items:center"><span class="ico ${V.disp?'e':''}">${ic('truck')}</span><div class="grow"><b>${V.disp?'Estás disponible':'No estás disponible'}</b><div class="small muted">${V.disp?'Recibirás solicitudes cercanas.':'Actívalo para recibir solicitudes.'}</div></div><button class="sw ${V.disp?'on':''}" data-a="volDisp" role="switch" aria-checked="${V.disp}" aria-label="Disponibilidad"></button></div>
-    ${encBtn('voluntario')}
     ${V.activa?`<button class="alertb" style="background:var(--acento-claro);color:var(--acento)" data-a="tab" data-to="v-rec">${ic('truck',20)}<span class="grow">Tienes una recolección en curso. Toca para continuar.</span>${ic('chev',18)}</button>`:''}
     ${!V.disp?`<div class="empty"><span class="ico">${ic('clock',30)}</span><b>Estás en pausa</b><span>Cuando actives tu disponibilidad te llegarán solicitudes de tu zona.</span></div>`
     :V.sols.length?V.sols.map(solCard).join('')+(V.sols.some(s=>s.estado==='NUEVA')?'':`<button class="btn s" data-a="simSol">${ic('refresh',18)} Buscar nuevas solicitudes</button>`)
@@ -1442,75 +1411,6 @@ const A={
 };
 A.recFin=A.recFinX;
 
-/* ================= Encuestas HEART ================= */
-const DIMS=[['H','Happiness','Felicidad y satisfacción','c'],['E','Engagement','Compromiso','b'],['A','Adoption','Adopción','e'],['R','Retention','Retención','a'],['T','Task Success','Éxito en la tarea','t']];
-const LIK=['Muy en desacuerdo','En desacuerdo','Neutral','De acuerdo','Totalmente de acuerdo'];
-const LCOL=['#D9534F','#E8873A','#C99A1E','#3E9E6E','#4A79C2'];
-const ENC={
- donante:{t:'Encuesta para donantes',intro:'¿Cómo fue tu experiencia donando con AyniRelief?',
-  obj:{H:'Medir si te sientes satisfecho y confías en que tu ayuda llega.',E:'Medir cuánto usas el seguimiento, las notificaciones y las campañas.',A:'Medir qué tan fácil fue empezar a donar la primera vez.',R:'Medir si volverás a donar con AyniRelief en la próxima emergencia.',T:'Medir si completas las tareas clave (donar, pagar, mostrar tu QR) sin problemas.'},
-  q:{H:['En general, me siento satisfecho con la experiencia de donar a través de AyniRelief.','El diseño de la app es claro y agradable; encuentro lo que busco sin esfuerzo.','Confío en que mi donación llega a quien la necesita gracias al código QR y a las rendiciones de cada campaña.'],
-     E:['Reviso el seguimiento en vivo o el estado de mi donación hasta que llega al punto de acopio.','Las notificaciones (voluntario asignado, donación entregada, nueva rendición) me resultan útiles.','Consulto las campañas activas y sus rendiciones aunque ese día no vaya a donar.'],
-     A:['Fue fácil crear mi cuenta y el tutorial me ayudó a entender cómo funciona la app.','Entendí sin ayuda la diferencia entre llevar yo la donación al punto y pedir que un voluntario la recoja.','Encontré rápido en el mapa un punto de acopio cercano que recibe lo que quería donar.'],
-     R:['Volveré a usar AyniRelief en la próxima emergencia para donar productos o dinero.','Prefiero donar por AyniRelief antes que entregar mis donaciones por mi cuenta sin seguimiento.','Recomendaría AyniRelief a mis familiares y amigos que quieran ayudar.'],
-     T:['Pude registrar mi donación de productos en pocos minutos, sin errores ni pasos confusos.','El pago con tarjeta o Yape fue rápido y la constancia que recibí fue clara.','Cuando quise mostrar mi código QR o ver en qué paso iba mi donación, lo encontré enseguida.']}},
- voluntario:{t:'Encuesta para voluntarios',intro:'¿Cómo fue tu experiencia como voluntario de transporte?',
-  obj:{H:'Medir si te sientes seguro, valorado y satisfecho como voluntario.',E:'Medir con qué frecuencia te conectas y respondes a las solicitudes.',A:'Medir qué tan fácil fue registrarte, verificarte y hacer tu primera recolección.',R:'Medir si seguirás participando y recomendarías ser voluntario.',T:'Medir si completas los 4 pasos de una recolección sin errores.'},
-  q:{H:['En general, me siento satisfecho de ser voluntario de transporte en AyniRelief.','Me siento seguro: la app solo comparte los datos del donante cuando acepto y los donantes saben que estoy verificado.','La app me hace sentir que mi ayuda es valorada (historial, impacto y agradecimientos).'],
-     E:['Activo mi disponibilidad con frecuencia para recibir solicitudes cercanas.','Respondo a las solicitudes nuevas apenas me llega la notificación.','Uso los botones de llamar o enviar mensaje para coordinar el recojo con el donante.'],
-     A:['El registro y la verificación (DNI, licencia y vehículo) fueron claros y rápidos.','Desde el primer uso entendí cómo aceptar o rechazar una solicitud y cuánto tiempo tenía para hacerlo.','El tutorial inicial me ayudó a entender los 4 pasos de una recolección.'],
-     R:['Seguiré participando como voluntario en las próximas emergencias.','Prefiero coordinar mis traslados por AyniRelief antes que por grupos de WhatsApp o llamadas.','Recomendaría a otras personas con vehículo que se unan como voluntarios.'],
-     T:['La dirección y las referencias del domicilio fueron suficientes para llegar sin perderme.','Verificar el paquete y escanear el QR del donante fue rápido y sin errores.','Confirmar la entrega en el punto de acopio fue sencillo y supe en qué momento terminó la recolección.']}}};
-function likert(id,q,n,val){
-  return `<div class="lk" id="lk-${id}"><span class="qn">AFIRMACIÓN ${n} DE 15</span><span class="q">“${q}”</span><div class="lkr" role="radiogroup" aria-label="${esc(q)}">${[1,2,3,4,5].map(v=>`<button class="l${v} ${val===v?'on':''}" data-a="lik" data-q="${id}" data-v="${v}" role="radio" aria-checked="${val===v}" aria-label="${v}: ${LIK[v-1]}">${v}</button>`).join('')}</div><div class="lkl"><span>Muy en desacuerdo</span><span>Totalmente de acuerdo</span></div><div class="lksel" id="lks-${id}" style="color:${val?LCOL[val-1]:'var(--texto3)'}">${val?LIK[val-1]:'Toca un número del 1 al 5'}</div></div>`;
-}
-SC.encuesta=rol=>{
-  const E=ENC[rol];let V=D.surv;if(!V||V.rol!==rol)V=D.surv={rol,pg:0,r:{},com:'',mej:''};
-  if(V.pg===0)return `${hdr(E.t,{bell:false,sub:'Modelo HEART · Escala Likert de 5 niveles'})}<div class="content">
-    <div class="hero" style="gap:10px"><span class="chip plain">${ic('clock',14)} 3 minutos · 15 afirmaciones</span><div style="font-family:var(--f-titulo);font-size:21px;font-weight:800;line-height:1.2">${E.intro}</div><div class="small" style="opacity:.92">Tus respuestas son anónimas y solo se usan para mejorar AyniRelief.</div></div>
-    <h2 class="sec">Cómo responder</h2>
-    <div class="card" style="gap:8px"><span class="small muted">Para cada afirmación, elige qué tan de acuerdo estás:</span>${LIK.map((l,i)=>`<div class="row" style="gap:12px"><span style="width:32px;height:32px;border-radius:10px;background:${LCOL[i]};color:#fff;font-weight:800;display:grid;place-items:center">${i+1}</span><span>${l}</span></div>`).join('')}</div>
-    <h2 class="sec">Qué vamos a medir</h2>
-    <div class="list">${DIMS.map(([k,en,es,t])=>`<div class="li"><span class="ico ${t}"><span class="letter">${k}</span></span><span class="grow"><span class="t1" style="display:block">${es} <span class="muted" style="font-weight:500">(${en})</span></span><span class="t2">${E.obj[k]}</span></span></div>`).join('')}</div>
-  </div><div class="foot"><button class="btn a" data-a="survGo">Empezar encuesta</button></div>`;
-  if(V.pg<=5){const [k,en,es,t]=DIMS[V.pg-1];
-    return `${hdr(E.t,{bell:false,sub:`Sección ${V.pg} de 5 · ${es}`})}<div class="wiz"><i style="width:${V.pg/6*100}%"></i></div><div class="content" style="padding-top:12px">
-    <div class="dimh"><span class="ico ${t}"><span class="letter">${k}</span></span><div><b style="font-family:var(--f-titulo);font-size:19px">${es}</b><div class="small muted">${en} · ${E.obj[k]}</div></div></div>
-    ${E.q[k].map((q,i)=>likert(k+i,q,(V.pg-1)*3+i+1,V.r[k+i])).join('')}
-    ${k==='R'?`<div class="note">${ic('info',18)}<span>La afirmación 12 funciona como indicador de recomendación, parecido al NPS.</span></div>`:''}
-    </div><div class="foot"><button class="btn s" data-a="survPrev">Atrás</button><button class="btn a" data-a="survNext">${V.pg===5?'Continuar':'Siguiente'}</button></div>`}
-  return `${hdr(E.t,{bell:false,sub:'Último paso · opcional'})}<div class="wiz"><i style="width:100%"></i></div><div class="content" style="padding-top:12px">
-    <div class="note e">${ic('check',18)}<span>Respondiste las 15 afirmaciones. Si quieres, cuéntanos algo más.</span></div>
-    ${field('svCom','¿Qué cambiarías o mejorarías de AyniRelief?',{textarea:true,val:V.com,f:'surv.com',ph:'Ej.: quisiera elegir el horario exacto de recojo',attrs:'maxlength="300"'})}
-    ${field('svMej','¿Qué fue lo que más te gustó?',{textarea:true,val:V.mej,f:'surv.mej',ph:'Ej.: ver al voluntario en el mapa',attrs:'maxlength="300"'})}
-  </div><div class="foot"><button class="btn s" data-a="survPrev">Atrás</button><button class="btn a" data-a="survSend" id="svSend">Enviar encuesta</button></div>`;
-};
-HELP.encuesta='Lee cada afirmación y toca un número: 1 es “muy en desacuerdo” y 5 es “totalmente de acuerdo”. Son 5 secciones de 3 afirmaciones. Si sales, tus respuestas se guardan para continuar después.';
-const nivel=v=>v<2.5?{c:'#D9534F',t:'Crítico',d:'Revisar los comentarios con urgencia: hay riesgo de abandono.'}:v<3.5?{c:'#C99A1E',t:'En riesgo',d:'Pequeñas mejoras pueden recuperar esta experiencia.'}:{c:'#3E9E6E',t:'Fortaleza',d:'Identificar qué funciona para replicarlo.'};
-SC['enc-res']=(rol,idx)=>{
-  const E=ENC[rol];const R=S.encResp[rol][idx];if(!R)return SC.perfil();
-  const avg=k=>[0,1,2].reduce((a,i)=>a+R.r[k+i],0)/3;const all=DIMS.map(d=>avg(d[0]));const tot=all.reduce((a,b)=>a+b,0)/5;const L=nivel(tot);
-  return `${hdr('Resultados',{bell:false,sub:E.t})}<div class="content">
-    <div class="card" style="align-items:center;text-align:center;gap:6px"><span class="eyebrow">Puntaje general</span><div style="font-family:var(--f-titulo);font-size:50px;font-weight:800;color:${L.c};line-height:1.1" class="tnum">${tot.toFixed(1)}<span style="font-size:20px;color:var(--texto3)"> / 5</span></div><span class="chip plain" style="background:${L.c}22;color:${L.c}">${L.t}</span><span class="small muted">${L.d}</span></div>
-    <h2 class="sec">Por dimensión HEART</h2>
-    <div class="card" style="gap:14px">${DIMS.map(([k,en,es],i)=>{const v=all[i],l=nivel(v);return `<div class="resbar"><div class="row between"><span><b>${k}</b> · ${es}</span><b class="tnum" style="color:${l.c}">${v.toFixed(1)}</b></div><div class="bar"><i style="width:${v/5*100}%;background:${l.c}"></i></div></div>`}).join('')}</div>
-    <h2 class="sec">Tus respuestas</h2>
-    ${DIMS.map(([k,en,es])=>`<details class="acc"><summary><span>${k} · ${es}</span>${ic('chev',18)}</summary>${E.q[k].map((q,i)=>{const v=R.r[k+i];return `<p><span style="display:block;color:var(--texto)">“${q}”</span><span class="chip plain" style="margin-top:6px;background:${LCOL[v-1]}22;color:${LCOL[v-1]}">${v} · ${LIK[v-1]}</span></p>`}).join('')}</details>`).join('')}
-    ${R.com||R.mej?`<div class="card" style="gap:6px">${R.com?`<span class="eyebrow">Qué mejorarías</span><span>${esc(R.com)}</span>`:''}${R.mej?`<span class="eyebrow">Lo que más te gustó</span><span>${esc(R.mej)}</span>`:''}</div>`:''}
-    <div class="note">${ic('info',18)}<span>Enviada el ${R.f}. Puedes volver a responderla cuando quieras; guardamos cada envío por separado.</span></div>
-  </div><div class="foot"><button class="btn s" data-a="survAgain" data-r="${rol}">Responder de nuevo</button><button class="btn p" data-a="tab" data-to="perfil">Listo</button></div>`;
-};
-HELP['enc-res']='El puntaje va de 1 a 5. Rojo: crítico; amarillo: en riesgo; verde: fortaleza. Abre cada dimensión para ver lo que respondiste.';
-const FORMS={donante:'https://docs.google.com/forms/d/e/1FAIpQLSemfINYiC2wnJXuxVFwMz8Zn-8cf_j-DNNPbFXp5F15lre7oQ/viewform',voluntario:'https://docs.google.com/forms/d/e/1FAIpQLSekg53Pak__UB6PCCvdUPEK0nDystAewgsHpICetaw1fnfTeA/viewform'};
-function encBtn(rol){return `<a class="encbtn" href="${FORMS[rol]}" target="_blank" rel="noopener" data-tour="encuesta"><span class="eico">${ic('star',26)}</span><span class="grow"><b>Responde la encuesta</b><span>Encuesta de satisfacción para ${rol==='donante'?'donantes':'voluntarios'} · 3 min</span></span><span class="ego">${ic('chev',20,2.6)}</span></a>`}
-function encLink(){if(!FORMS[S.rol])return '';return `<a class="li" href="${FORMS[S.rol]}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span class="ico c">${ic('star')}</span><span class="grow"><span class="t1" style="display:block">Encuesta de satisfacción</span><span class="t2">Se abre en Google Forms · 3 min</span></span>${ic('chev',18)}</a>`}
-function encItem(){if(!ENC[S.rol])return '';const n=S.encResp[S.rol].length;
-  return `<button class="li" data-a="${n?'verRes':'go'}" data-to="encuesta" data-p="${S.rol}" data-tour="encuesta"><span class="ico c">${ic('star')}</span><span class="grow"><span class="t1" style="display:block">Encuesta de satisfacción</span><span class="t2">${n?`Enviada ${n===1?'1 vez':n+' veces'} · ver resultados`:'15 afirmaciones · 3 minutos'}</span></span>${n?'<span class="chip ok">Enviada</span>':'<span class="chip mag">Pendiente</span>'}</button>`}
-function promoEnc(rol){if(S.encResp[rol].length)return '';return `<button class="card tap promo" data-a="go" data-to="encuesta" data-p="${rol}"><span class="ico c">${ic('star')}</span><span class="grow"><b>¿Nos ayudas a mejorar?</b><div class="small muted">Encuesta de 3 minutos sobre tu experiencia.</div></span>${ic('chev',18)}</button>`}
-function micro(k,q,lo='Muy difícil',hi='Muy fácil'){
-  if(S.micro.some(m=>m.k===k))return `<div class="micro"><div class="row" style="color:var(--exito)">${ic('check',18)}<b style="font-size:14px;color:var(--texto)">¡Gracias! Tu respuesta nos ayuda a mejorar.</b></div></div>`;
-  return `<div class="micro"><b style="font-size:14px">${q}</b><div class="lkr">${[1,2,3,4,5].map(v=>`<button class="l${v}" data-a="microR" data-k="${k}" data-v="${v}" aria-label="${v} de 5">${v}</button>`).join('')}</div><div class="lkl"><span>${lo}</span><span>${hi}</span></div></div>`}
-
 /* ================= Elegir rol + tutorial ================= */
 SC['rol-elegir']=()=>{const r=D.rolSel||'';
   const R=[['donante','Soy donante','heart','c',['Donar productos o dinero','Seguir mi donación en vivo']],['voluntario','Soy voluntario','truck','a',['Aceptar solicitudes cercanas','Recoger y entregar donaciones']],['encargado','Tengo un punto de acopio','store','b',['Escanear y recibir donaciones','Configurar mi punto']]];
@@ -1528,7 +1428,6 @@ const volPre=p=>()=>{S.vol.activa={...SOL_POOL[0],id:'DON-2026-TUTO01',paso:p,ck
 const TOUR={
  donante:[
   {sc:'d-inicio',sel:'.alertb',t:'Alertas de emergencia',d:'Aquí aparece la emergencia más urgente de Arequipa. Tócala para ver la campaña y qué se necesita.'},
-  {sc:'d-inicio',sel:'[data-tour="encuesta"]',t:'Encuesta de satisfacción',d:'Este botón abre la encuesta para donantes en Google Forms. Toma 3 minutos y nos ayuda a mejorar.'},
   {sc:'d-inicio',sel:'.hero',t:'Tu donación en curso',d:'Muestra en qué paso va tu donación. Con “Ver seguimiento en vivo” ves al voluntario en el mapa.'},
   {sc:'d-inicio',sel:'.act[data-a="donarNuevo"]',t:'Donar productos',d:'Registra alimentos, agua, ropa y más en 4 pasos. Al final recibes un código QR.'},
   {sc:'d-inicio',sel:'.act[data-to="d-dinero"]',t:'Donar dinero',d:'Aporta a una campaña con tarjeta o Yape desde S/ 1 y recibe tu constancia al instante.'},
@@ -1541,7 +1440,6 @@ const TOUR={
   {sc:'perfil',sel:'.hdr [data-a="help"]',t:'Ayuda en cada pantalla',d:'Si te pierdes, toca “?” y te explicamos qué hacer en esa pantalla.'}],
  voluntario:[
   {sc:'v-sol',sel:'[data-a="volDisp"]',t:'Tu disponibilidad',d:'Actívala para recibir solicitudes cercanas. Desactívala cuando no puedas manejar.'},
-  {sc:'v-sol',sel:'[data-tour="encuesta"]',t:'Encuesta de satisfacción',d:'Este botón abre la encuesta para voluntarios en Google Forms. Toma 3 minutos.'},
   {sc:'v-sol',sel:'.req .ring',t:'Tiempo para aceptar',d:'Cada solicitud vence. El círculo coral muestra cuánto tiempo te queda para responder.'},
   {sc:'v-sol',sel:'.req .note',t:'Privacidad del donante',d:'La dirección exacta y el celular del donante solo se muestran cuando aceptas.'},
   {sc:'v-sol',sel:'[data-a="solAceptar"]',t:'Aceptar la solicitud',d:'La recolección pasa a ser tuya y verás los datos para llegar al domicilio.'},
@@ -1616,20 +1514,6 @@ Object.assign(A,{
   tourNext:()=>{if(!T)return;if(T.i<TOUR[T.rol].length-1){T.i++;tourShow()}else endTour(true)},
   tourPrev:()=>{if(!T||!T.i)return;T.i--;tourShow()},
   tourEnd:()=>endTour(false),
-  lik:el=>{const V=D.surv,q=el.dataset.q,v=+el.dataset.v;V.r[q]=v;
-    el.parentNode.querySelectorAll('button').forEach(b=>{const on=b===el;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});
-    const s=$('#lks-'+q);s.textContent=LIK[v-1];s.style.color=LCOL[v-1];$('#lk-'+q).classList.remove('miss')},
-  survGo:()=>{D.surv.pg=1;render('fwd')},
-  survPrev:()=>{D.surv.pg--;render('back')},
-  survNext:()=>{const V=D.surv,k=DIMS[V.pg-1][0],miss=[0,1,2].filter(i=>!V.r[k+i]);
-    if(miss.length){miss.forEach(i=>$('#lk-'+k+i).classList.add('miss'));$('#lk-'+k+miss[0]).scrollIntoView({block:'center',behavior:'smooth'});toast(miss.length===1?'Falta responder la afirmación marcada en rojo':'Faltan responder las afirmaciones marcadas en rojo',{tone:'bad'});return}
-    V.pg++;render('fwd')},
-  survSend:async()=>{const V=D.surv;await cargando($('#svSend'),1000);
-    S.encResp[V.rol].push({f:`${fecha()}, ${hora()}`,r:{...V.r},com:(V.com||'').trim(),mej:(V.mej||'').trim()});
-    const rol=V.rol;D.surv=null;stack.pop();go('enc-res',rol,S.encResp[rol].length-1);toast('¡Gracias! Tu encuesta fue enviada')},
-  survAgain:el=>{D.surv=null;replace('encuesta',el.dataset.r)},
-  verRes:()=>go('enc-res',S.rol,S.encResp[S.rol].length-1),
-  microR:el=>{S.micro.push({k:el.dataset.k,v:+el.dataset.v,rol:S.rol,f:fecha()});el.closest('.micro').innerHTML=`<div class="row" style="color:var(--exito)">${ic('check',18)}<b style="font-size:14px;color:var(--texto)">¡Gracias! Tu respuesta nos ayuda a mejorar.</b></div>`;save()}
 });
 
 /* ================= Modo demostración (#demo-donante, #demo-dinero, #demo-voluntario, #demo-encargado, #demo-tutorial) ================= */
@@ -1639,7 +1523,7 @@ async function dwf(sel,t=7000){const s=Date.now();while(Date.now()-s<t){const el
 async function dtap(sel,w=900){const el=await dwf(sel);const sc=el.closest('.content');if(sc){const r=el.getBoundingClientRect(),cr=sc.getBoundingClientRect();if(r.top<cr.top+10||r.bottom>cr.bottom-10){sc.scrollTop+=(r.top-cr.top)-(cr.height-r.height)/2;await sleep(450)}}
   const a=$('#app').getBoundingClientRect(),r=el.getBoundingClientRect(),h=$('#dHand');h.style.display='block';h.style.left=(r.left-a.left+r.width/2-20)+'px';h.style.top=(r.top-a.top+r.height/2-4)+'px';
   await sleep(700);h.classList.remove('tap');void h.offsetWidth;h.classList.add('tap');const rp=$('#dRip');rp.style.left=(r.left-a.left+r.width/2)+'px';rp.style.top=(r.top-a.top+r.height/2)+'px';rp.classList.remove('go');void rp.offsetWidth;rp.classList.add('go');
-  await sleep(200);el.click();await sleep(w)}
+  await sleep(200);(($(sel,$('#app')))||el).click();await sleep(w)}
 async function dtype(sel,txt){const el=await dwf(sel);el.focus();el.value='';for(const ch of txt){el.value+=ch;el.dispatchEvent(new Event('input',{bubbles:true}));await sleep(60)}}
 function dLogin(rol){S.rol=rol;S.user={...CUENTAS[rol]};S.onboarded=true;reset(TABS[rol][0][0])}
 const DEMOS={

@@ -27,7 +27,7 @@ button{cursor:pointer}
 :focus-visible{outline:3px solid var(--azul);outline-offset:2px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
-.shell{display:grid;grid-template-columns:248px 1fr;height:100%}
+.shell{display:grid;grid-template-columns:248px 1fr;height:100vh;height:100dvh}
 .side{background:var(--oscuro);color:#E9E4F2;display:flex;flex-direction:column;padding:18px 14px;gap:18px;overflow-y:auto}
 .brand{display:flex;align-items:center;gap:10px;padding:2px 6px}
 .brand b{font-family:var(--f-titulo);font-size:19px;background:linear-gradient(90deg,var(--coral),#D39ACB);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -150,7 +150,8 @@ textarea.inp{resize:vertical;min-height:80px}
 .toast .ti{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--exito);flex-shrink:0}
 .toast.bad .ti{background:var(--peligro)}.toast.info .ti{background:var(--azul)}
 .toast button{margin-left:auto;border:0;background:rgba(255,255,255,.15);color:#fff;font-weight:700;border-radius:8px;padding:5px 9px}
-.login{min-height:100%;display:grid;grid-template-columns:1fr 1fr}
+#root{height:100%}
+.login{min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:1fr 1fr}
 .login .art{background:linear-gradient(150deg,var(--oscuro),#3B2E50 55%,var(--acento));color:#fff;padding:48px;display:flex;flex-direction:column;justify-content:space-between;gap:24px;position:relative;overflow:hidden}
 .login .art h1{font-family:var(--f-titulo);font-size:38px;line-height:1.1;margin:0;max-width:460px;text-wrap:balance}
 .login .frm{display:grid;place-items:center;padding:32px 16px}
