@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AyniRelief Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<style>
+/* Panel web del Administrador de AyniRelief: barra lateral fija + área de trabajo con tablas, cajones de detalle y modales. Misma paleta y tipografía que la app. */
+:root{
+  --primario:#6F5F90;--primario-claro:#EFECF6;--primario-osc:#54476F;
+  --acento:#8A5082;--acento-claro:#F6E9F3;--coral:#FF7B89;--coral-claro:#FFE9EC;
+  --azul:#758EB7;--azul-claro:#E8EDF6;--turquesa:#A5CAD2;--turquesa-claro:#E6F1F3;
+  --texto:#2E2640;--texto2:#6E6880;--texto3:#9A94AA;--borde:#E4E0EC;--sup:#FFFFFF;--fondo:#F7F6FB;
+  --exito:#2E8A68;--exito-claro:#E2F3EC;--alerta:#B5741C;--alerta-claro:#FDF3E2;--peligro:#C9405A;--peligro-claro:#FFE9EC;
+  --oscuro:#231C30;
+  --f-titulo:"Plus Jakarta Sans","Inter",system-ui,sans-serif;--f-texto:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--fondo);color:var(--texto);font:14.5px/1.45 var(--f-texto)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.shell{display:grid;grid-template-columns:248px 1fr;height:100%}
+.side{background:var(--oscuro);color:#E9E4F2;display:flex;flex-direction:column;padding:18px 14px;gap:18px;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 6px}
+.brand b{font-family:var(--f-titulo);font-size:19px;background:linear-gradient(90deg,var(--coral),#D39ACB);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand small{display:block;font-size:11.5px;color:#A79FBA}
+.navg{display:flex;flex-direction:column;gap:3px}
+.navg .lbl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8D85A0;padding:6px 10px}
+.nv{display:flex;align-items:center;gap:11px;border:0;background:none;color:#D9D3E6;padding:10px 10px;border-radius:12px;text-align:left;font-weight:500;width:100%}
+.nv:hover{background:rgba(255,255,255,.06)}
+.nv.on{background:linear-gradient(135deg,rgba(255,123,137,.22),rgba(138,80,130,.3));color:#fff;font-weight:600}
+.nv .bdg{margin-left:auto;background:var(--coral);color:#fff;font-size:11px;font-weight:700;border-radius:10px;padding:1px 7px}
+.side .me{margin-top:auto;display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:rgba(255,255,255,.06)}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--coral),var(--acento));flex-shrink:0;font-family:var(--f-titulo)}
+.main{display:flex;flex-direction:column;min-height:0}
+.top{display:flex;align-items:center;gap:14px;padding:14px 28px;background:var(--sup);border-bottom:1px solid var(--borde)}
+.top h1{margin:0;font-family:var(--f-titulo);font-size:21px}
+.top .sub{font-size:12.5px;color:var(--texto2)}
+.srch{margin-left:auto;display:flex;align-items:center;gap:8px;border:1.5px solid var(--borde);border-radius:12px;padding:0 12px;height:40px;width:280px;background:var(--fondo)}
+.srch input{border:0;outline:0;background:transparent;flex:1}
+.ib{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--borde);background:var(--sup);display:grid;place-items:center;position:relative}
+.ib .dot{position:absolute;top:6px;right:7px;width:9px;height:9px;border-radius:50%;background:var(--coral);border:2px solid #fff}
+.menu-b{display:none}
+.work{flex:1;overflow-y:auto;padding:24px 28px 40px;display:flex;flex-direction:column;gap:20px}
+.anim{animation:fin .3s ease}
+@keyframes fin{from{opacity:0;transform:translateY(6px)}}
+h2{font-family:var(--f-titulo);font-size:16.5px;margin:0}
+.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.grow{flex:1}
+.muted{color:var(--texto2)}.small{font-size:12.5px}.tnum{font-variant-numeric:tabular-nums}
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.two{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.card{background:var(--sup);border:1px solid var(--borde);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 1px 2px rgba(46,38,64,.04),0 6px 18px rgba(46,38,64,.05)}
+.kpi .v{font-family:var(--f-titulo);font-size:clamp(21px,2.3vw,28px);white-space:nowrap;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.kpi .l{font-size:12.5px;color:var(--texto2);font-weight:600}
+.kpi .d{font-size:12px;font-weight:700}
+.up{color:var(--exito)}.dn{color:var(--peligro)}
+.ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex-shrink:0;background:var(--primario-claro);color:var(--primario)}
+.ico.c{background:var(--coral-claro);color:#D24F60}.ico.a{background:var(--acento-claro);color:var(--acento)}.ico.b{background:var(--azul-claro);color:#4F6A97}.ico.e{background:var(--exito-claro);color:var(--exito)}.ico.w{background:var(--alerta-claro);color:var(--alerta)}.ico.t{background:var(--turquesa-claro);color:#3E7F8C}
+.chip{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:12px;font-size:11.5px;font-weight:700;white-space:nowrap;background:var(--azul-claro);color:#4F6A97}
+.chip::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.chip.ok{background:var(--exito-claro);color:var(--exito)}.chip.warn{background:var(--alerta-claro);color:var(--alerta)}.chip.bad{background:var(--peligro-claro);color:var(--peligro)}.chip.pur{background:var(--primario-claro);color:var(--primario)}.chip.mag{background:var(--acento-claro);color:var(--acento)}.chip.gray{background:#EEEDF2;color:var(--texto2)}
+.chip.plain::before{display:none}
+.btn{height:40px;border-radius:12px;border:0;padding:0 16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:transform .12s,filter .15s;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn.p{background:linear-gradient(135deg,#7E6BA6,var(--primario));color:#fff}
+.btn.a{background:linear-gradient(135deg,#A2629B,var(--acento));color:#fff}
+.btn.s{background:var(--sup);border:1.5px solid var(--borde)}
+.btn.d{background:var(--peligro-claro);color:var(--peligro)}
+.btn.dd{background:var(--peligro);color:#fff}
+.btn.ok{background:var(--exito);color:#fff}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.btn.sm{height:32px;padding:0 11px;font-size:12.5px;border-radius:10px}
+.spin{width:18px;height:18px;border-radius:50%;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;animation:rot .8s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{height:36px;padding:0 14px;border-radius:18px;border:1.5px solid var(--borde);background:var(--sup);font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.tab.on{background:var(--primario);border-color:var(--primario);color:#fff}
+.tab .n{background:rgba(0,0,0,.08);border-radius:9px;padding:0 6px;font-size:11px}
+.tab.on .n{background:rgba(255,255,255,.25)}
+.tw{overflow-x:auto;border:1px solid var(--borde);border-radius:16px;background:var(--sup)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{text-align:left;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--texto2);padding:12px 14px;background:var(--fondo);border-bottom:1px solid var(--borde);white-space:nowrap}
+td{padding:12px 14px;border-bottom:1px solid var(--borde);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .15s}
+tbody tr.clk{cursor:pointer}
+tbody tr.clk:hover{background:var(--fondo)}
+tr.flash{animation:flash 1.6s ease}
+@keyframes flash{from{background:var(--exito-claro)}}
+tr.inc td:first-child{box-shadow:inset 4px 0 0 var(--peligro)}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;font-weight:600}
+.empty{padding:40px;text-align:center;color:var(--texto2)}
+.bars{display:flex;align-items:flex-end;gap:14px;height:190px;padding-top:10px}
+.bars .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%}
+.bars .st{flex:1;width:100%;display:flex;align-items:flex-end;gap:4px}
+.bars .b1,.bars .b2{flex:1;border-radius:6px 6px 2px 2px;transition:height .8s cubic-bezier(.2,.8,.2,1);position:relative}
+.bars .b1{background:linear-gradient(180deg,var(--coral),#F29BA5)}
+.bars .b2{background:linear-gradient(180deg,var(--acento),#B07AA8)}
+.bars .lb{font-size:11.5px;color:var(--texto2);font-weight:600}
+.leg{display:flex;gap:16px;font-size:12.5px;color:var(--texto2)}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.feed{display:flex;flex-direction:column;gap:2px;max-height:300px;overflow-y:auto}
+.fi{display:flex;gap:10px;align-items:flex-start;padding:9px 4px;border-bottom:1px solid var(--borde);font-size:13px}
+.fi:last-child{border-bottom:0}
+.fi.new{animation:fin .4s ease}
+.prog{height:8px;border-radius:4px;background:var(--primario-claro);overflow:hidden}
+.prog i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--coral),var(--acento));transition:width .6s}
+/* Cajón y modal */
+.scrim{position:fixed;inset:0;background:rgba(35,28,48,.42);opacity:0;transition:opacity .25s;z-index:40}
+.scrim.show{opacity:1}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--sup);z-index:41;transform:translateX(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;box-shadow:-20px 0 50px rgba(0,0,0,.15)}
+.drawer.show{transform:none}
+.dh{padding:18px 22px;border-bottom:1px solid var(--borde);display:flex;align-items:center;gap:12px}
+.dh h3{margin:0;font-family:var(--f-titulo);font-size:18px}
+.db{flex:1;overflow-y:auto;padding:20px 22px;display:flex;flex-direction:column;gap:16px}
+.df{padding:14px 22px;border-top:1px solid var(--borde);display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-46%);opacity:0;width:min(520px,calc(100% - 32px));max-height:88%;overflow-y:auto;background:var(--sup);border-radius:22px;z-index:42;padding:22px;display:flex;flex-direction:column;gap:14px;transition:all .25s;box-shadow:0 30px 80px rgba(0,0,0,.25)}
+.modal.show{opacity:1;transform:translate(-50%,-50%)}
+.modal h3{margin:0;font-family:var(--f-titulo);font-size:19px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed var(--borde);font-size:13.5px}
+.kv:last-child{border-bottom:0}
+.kv span:first-child{color:var(--texto2)}.kv span:last-child{font-weight:600;text-align:right}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:13px;font-weight:600}
+.inp{width:100%;min-height:42px;border:1.5px solid var(--borde);border-radius:12px;padding:9px 12px;background:var(--sup);outline:0;font-size:14.5px}
+.inp:focus{border-color:var(--primario);box-shadow:0 0 0 4px var(--primario-claro)}
+textarea.inp{resize:vertical;min-height:80px}
+.field.bad .inp{border-color:var(--peligro);box-shadow:0 0 0 4px var(--peligro-claro)}
+.err{display:none;color:var(--peligro);font-size:12px;font-weight:600}
+.field.bad .err{display:block}
+.doc{border:1px solid var(--borde);border-radius:14px;padding:12px;display:flex;gap:12px;align-items:center}
+.doc .th{width:84px;height:56px;border-radius:8px;background:linear-gradient(135deg,var(--azul-claro),var(--primario-claro));display:grid;place-items:center;color:var(--primario);flex-shrink:0}
+.ck{display:flex;gap:10px;align-items:center;padding:8px 0;font-size:13.5px}
+.ck input{width:18px;height:18px;accent-color:var(--acento)}
+.minimap{height:150px;border-radius:14px;background:#E6EFF1;position:relative;overflow:hidden;border:1px solid var(--borde)}
+.minimap::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 48%,#fff 48% 52%,transparent 52%),linear-gradient(0deg,transparent 46%,#fff 46% 50%,transparent 50%);background-size:90px 70px;opacity:.9}
+.minimap .pp{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);width:30px;height:30px;border-radius:50% 50% 50% 0;rotate:-45deg;background:var(--coral);border:3px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+#toasts{position:fixed;right:20px;bottom:20px;z-index:60;display:flex;flex-direction:column;gap:8px}
+.toast{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:var(--oscuro);color:#fff;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:fin .3s ease;max-width:380px}
+.toast .ti{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--exito);flex-shrink:0}
+.toast.bad .ti{background:var(--peligro)}.toast.info .ti{background:var(--azul)}
+.toast button{margin-left:auto;border:0;background:rgba(255,255,255,.15);color:#fff;font-weight:700;border-radius:8px;padding:5px 9px}
+.login{min-height:100%;display:grid;grid-template-columns:1fr 1fr}
+.login .art{background:linear-gradient(150deg,var(--oscuro),#3B2E50 55%,var(--acento));color:#fff;padding:48px;display:flex;flex-direction:column;justify-content:space-between;gap:24px;position:relative;overflow:hidden}
+.login .art h1{font-family:var(--f-titulo);font-size:38px;line-height:1.1;margin:0;max-width:460px;text-wrap:balance}
+.login .frm{display:grid;place-items:center;padding:32px 16px}
+.login form{width:min(380px,100%);display:flex;flex-direction:column;gap:16px}
+.pill-stats{display:flex;gap:12px;flex-wrap:wrap}
+.pill-stats div{background:rgba(255,255,255,.1);border-radius:14px;padding:12px 14px}
+.pill-stats b{display:block;font-family:var(--f-titulo);font-size:22px}
+#demoHand{position:fixed;z-index:90;width:46px;height:46px;pointer-events:none;transition:left .6s cubic-bezier(.2,.8,.2,1),top .6s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 4px 8px rgba(0,0,0,.35));display:none}
+#demoHand.tap svg{animation:dtap .45s ease}
+@keyframes dtap{40%{transform:scale(.8) rotate(-6deg)}}
+@media (max-width:980px){.two{grid-template-columns:1fr}}
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr}
+  .side{position:fixed;inset:0 auto 0 0;width:260px;z-index:50;transform:translateX(-100%);transition:transform .3s}
+  .side.open{transform:none}
+  .menu-b{display:grid}
+  .srch{display:none}
+  .top,.work{padding-left:16px;padding-right:16px}
+  .login{grid-template-columns:1fr}.login .art{padding:28px 20px}.login .art h1{font-size:28px}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="layer"></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="demoHand"></div>
+<script>
+{
+"use strict";
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const hora=()=>new Date().toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit',hour12:false});
+const soles=n=>'S/ '+Number(n).toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const solesC=n=>'S/ '+Math.round(n).toLocaleString('es-PE');
+const IC={
+home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/>',
+box:'<path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>',
+bell:'<path d="M6 9a6 6 0 0 1 12 0c0 6.5 3 8 3 8H3s3-1.5 3-8M10 20a2 2 0 0 0 4 0"/>',
+truck:'<path d="M2 6h12v10H2zM14 9h4l3 3.5V16h-7"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/>',
+inbox:'<path d="M3 13h5l1.5 3h5l1.5-3h5M5.5 5h13L21 13v6H3v-6z"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+qr:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.5v2.5H14zM18.5 14H20M14 18.5V20M18 18h2v2h-2z"/>',
+scan:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/>',
+heart:'<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.8C19.5 15.4 12 20 12 20z"/>',
+coin:'<circle cx="12" cy="12" r="9"/><path d="M14.8 9.4C14.3 8.5 13.3 8 12 8c-1.6 0-2.8.8-2.8 2s1.2 1.7 2.8 2 2.8.8 2.8 2-1.2 2-2.8 2c-1.3 0-2.3-.5-2.8-1.4M12 6.3V8M12 16v1.7"/>',
+card:'<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/>',
+mobile:'<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18h2"/>',
+call:'<path d="M5 4h3.5l2 5-2.4 1.5a11 11 0 0 0 5.4 5.4L15 13.5l5 2V19a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+msg:'<path d="M4 5h16v11H9l-5 4z"/>',
+back:'<path d="M15 5l-7 7 7 7"/>',
+chev:'<path d="M9 5l7 7-7 7"/>',
+down:'<path d="M5 9l7 7 7-7"/>',
+close:'<path d="M6 6l12 12M18 6 6 18"/>',
+check:'<path d="M5 12.5l4.5 4.5L19 7"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+minus:'<path d="M5 12h14"/>',
+search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+help:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.4M12 17h.01"/>',
+logout:'<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h10"/>',
+edit:'<path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/>',
+trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',
+flash:'<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>',
+copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M5 16V6a2 2 0 0 1 2-2h9"/>',
+info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+alert:'<path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.2h.01"/>',
+send:'<path d="M4 12 20 4l-6 16-3-7z"/>',
+nav:'<path d="M3 11 21 3l-8 18-2-8z"/>',
+eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+eyeoff:'<path d="M3 3l18 18M10.6 6.1A10 10 0 0 1 12 6c6.4 0 10 6 10 6a17 17 0 0 1-3.2 3.9M6.6 6.6C3.8 8.3 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 4.4-1"/>',
+upload:'<path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>',
+chart:'<path d="M4 20V11M10 20V4M16 20v-7M22 20H2"/>',
+store:'<path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9h16M9.5 20v-6h5v6"/>',
+lock:'<rect x="5.5" y="10.5" width="13" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+mail:'<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/>',
+sliders:'<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+refresh:'<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>',
+star:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
+cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+doc:'<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>',
+gift:'<path d="M3.5 9h17v4h-17zM5 13h14v8H5zM12 9v12M12 9C10 5 6 5 6 7.2S9 9 12 9zM12 9c2-4 6-4 6-1.8S15 9 12 9z"/>',
+cat_alimentos:'<path d="M3 11h18a9 9 0 0 1-18 0zM8.5 7.5c0-1.8 1.5-1.8 1.5-3.5M13.5 7.5c0-1.8 1.5-1.8 1.5-3.5"/>',
+cat_agua:'<path d="M12 3s6 6.8 6 11a6 6 0 0 1-12 0c0-4.2 6-11 6-11z"/>',
+cat_ropa:'<path d="M8.5 3.5 3.5 6.5l2 4 2-1V20h9V9.5l2 1 2-4-5-3a3.5 3.5 0 0 1-7 0z"/>',
+cat_medicinas:'<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/>',
+cat_higiene:'<path d="M5 11h14v9.5H5zM9 11V7.5h6V11M12 4.5v3"/>',
+cat_abrigo:'<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 10h17M3.5 14.5h17"/>'
+};
+IC.list='<path d="M4 6h16M4 12h16M4 18h16"/>';
+const ic=(n,s=20,w=2)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||''}</svg>`;
+const LOGO=(s=40)=>`<svg width="${s}" height="${s}" viewBox="0 0 100 100" fill="none" aria-label="Logo AyniRelief"><circle cx="27" cy="19" r="9" fill="#FF7B89"/><circle cx="73" cy="19" r="9" fill="#C77DBA"/><path d="M50 90C30 76 12 60 12 44c0-10 7-16 15-16 9 0 16 7 23 17" stroke="#FF7B89" stroke-width="9" stroke-linecap="round"/><path d="M50 90c20-14 38-30 38-46 0-10-7-16-15-16-9 0-16 7-23 17" stroke="#C77DBA" stroke-width="9" stroke-linecap="round"/></svg>`;
+const CATN={alimentos:'Alimentos',agua:'Agua',ropa:'Ropa',abrigo:'Frazadas',higiene:'Higiene',medicinas:'Medicinas'};
+
+/* ---------- Datos de ejemplo ---------- */
+function seed(){return{
+  logged:false,
+  puntos:[
+    {id:'PA-031',n:'Comedor Santa Rosa',resp:'Julia Mamani',z:'Paucarpata',dir:'Av. Kennedy 1204, Paucarpata',cats:['alimentos','ropa'],f:'27 nov',hor:'Lun a sáb · 9:00 a 17:00',tel:'958 220 114',area:'40 m²',est:'PENDIENTE'},
+    {id:'PA-032',n:'Parroquia El Carmen',resp:'Andrés Ccama',z:'Cerro Colorado',dir:'Calle Libertad 315, Cerro Colorado',cats:['alimentos','agua','abrigo'],f:'27 nov',hor:'Lun a dom · 8:00 a 19:00',tel:'954 771 302',area:'85 m²',est:'PENDIENTE'},
+    {id:'PA-033',n:'Club de Madres Las Flores',resp:'Rosa Quispe',z:'Socabaya',dir:'Jr. Las Flores 88, Socabaya',cats:['ropa','higiene'],f:'28 nov',hor:'Mar a sáb · 10:00 a 16:00',tel:'962 118 450',area:'30 m²',est:'PENDIENTE'},
+    {id:'PA-021',n:'Parroquia San José',resp:'Rosa Flores',z:'Yanahuara',dir:'Av. Ejército 702',cats:['alimentos','agua','ropa','abrigo'],f:'02 nov',hor:'Lun a sáb · 8:00 a 18:00',tel:'054 252 118',area:'120 m²',est:'APROBADO'},
+    {id:'PA-022',n:'Municipalidad de Cayma',resp:'Carlos Torres',z:'Cayma',dir:'Plaza de Cayma s/n',cats:['alimentos','agua','medicinas','higiene'],f:'03 nov',hor:'Lun a dom · 7:00 a 20:00',tel:'054 255 300',area:'200 m²',est:'APROBADO'},
+    {id:'PA-023',n:'Coliseo Arequipa',resp:'Hugo Vera',z:'Cercado',dir:'Av. Independencia 200',cats:['alimentos','agua','ropa','abrigo','higiene','medicinas'],f:'03 nov',hor:'Lun a sáb · 9:00 a 17:00',tel:'054 213 400',area:'600 m²',est:'APROBADO'},
+    {id:'PA-024',n:'Comedor Virgen de Chapi',resp:'Elsa Condori',z:'Miraflores',dir:'Calle Lima 415',cats:['alimentos','ropa'],f:'05 nov',hor:'Lun a vie · 10:00 a 16:00',tel:'954 118 220',area:'35 m²',est:'APROBADO'},
+    {id:'PA-019',n:'Garaje Los Pinos',resp:'Mario Díaz',z:'Sachaca',dir:'Calle Los Pinos 12',cats:['ropa'],f:'01 nov',hor:'Sáb · 9:00 a 12:00',tel:'951 000 221',area:'15 m²',est:'RECHAZADO',mot:'La dirección no coincide con la foto del local.'}],
+  vols:[
+    {id:'V-118',n:'Diego Huamán',dni:'72548812',veh:'Camioneta Toyota Hilux',placa:'BHX-731',lic:'A-IIb · vence 03/2028',z:'Cayma',f:'27 nov',est:'PENDIENTE'},
+    {id:'V-119',n:'Mariela Torres',dni:'70112456',veh:'Moto Honda XR150',placa:'4521-VA',lic:'B-IIc · vence 08/2027',z:'Yanahuara',f:'28 nov',est:'PENDIENTE'},
+    {id:'V-120',n:'Kevin Ccori',dni:'74663020',veh:'Auto Kia Picanto',placa:'V2C-118',lic:'A-I · vence 11/2029',z:'Cercado',f:'28 nov',est:'PENDIENTE'},
+    {id:'V-101',n:'Luis Mamani',dni:'71230984',veh:'Toyota Yaris',placa:'V7K-482',lic:'A-I · vence 03/2029',z:'Cayma',f:'10 nov',est:'APROBADO'}],
+  users:[
+    {id:'U-1001',n:'Ana Quispe',c:'ana.quispe@gmail.com',r:'Donante',est:'ACTIVO',f:'05 nov',act:'Hace 2 h'},
+    {id:'U-1002',n:'Luis Mamani',c:'luis.mamani@gmail.com',r:'Voluntario',est:'ACTIVO',f:'10 nov',act:'Hace 15 min'},
+    {id:'U-1003',n:'Rosa Flores',c:'rosa.flores@sanjose.pe',r:'Encargado',est:'ACTIVO',f:'02 nov',act:'Hace 1 h'},
+    {id:'U-1004',n:'Jorge Paredes',c:'jparedes@hotmail.com',r:'Donante',est:'ACTIVO',f:'12 nov',act:'Ayer'},
+    {id:'U-1005',n:'Lucía Valdivia',c:'lucia.v@gmail.com',r:'Donante',est:'ACTIVO',f:'14 nov',act:'Hace 3 días'},
+    {id:'U-1006',n:'Pedro Llerena',c:'pllerena@gmail.com',r:'Voluntario',est:'SUSPENDIDO',f:'08 nov',act:'Hace 6 días',mot:'Tres solicitudes aceptadas y no realizadas.'},
+    {id:'U-1007',n:'María Cáceres',c:'mcaceres@outlook.com',r:'Donante',est:'ACTIVO',f:'18 nov',act:'Hoy'},
+    {id:'U-1008',n:'Carlos Torres',c:'ctorres@municayma.gob.pe',r:'Encargado',est:'ACTIVO',f:'03 nov',act:'Hoy'},
+    {id:'U-1009',n:'Grupo Scout 21',c:'scouts21aqp@gmail.com',r:'Donante',est:'ACTIVO',f:'20 nov',act:'Ayer'}],
+  dons:[
+    {id:'DON-2026-0415A3',cat:'ropa',cant:'12 prendas',don:'Ana Quispe',op:'B',vol:'Luis Mamani',punto:'Parroquia San José',est:'EN_RUTA',h:'14:05',dem:0},
+    {id:'DON-2026-07D1E5',cat:'agua',cant:'20 litros',don:'Jorge Paredes',op:'A',vol:'—',punto:'Parroquia San José',est:'PENDIENTE',h:'10:20',dem:0},
+    {id:'DON-2026-08B2C4',cat:'alimentos',cant:'15 kg',don:'María Cáceres',op:'B',vol:'Sin asignar',punto:'Municipalidad de Cayma',est:'BUSCANDO',h:'09:10',dem:185},
+    {id:'DON-2026-08C7A1',cat:'abrigo',cant:'10 frazadas',don:'Lucía Valdivia',op:'B',vol:'Pedro Llerena',punto:'Coliseo Arequipa',est:'ACEPTADA',h:'08:40',dem:140},
+    {id:'DON-2026-06A4B2',cat:'alimentos',cant:'6 kg',don:'María Cáceres',op:'A',vol:'—',punto:'Parroquia San José',est:'ENTREGADA',h:'11:20',dem:0},
+    {id:'DON-2026-05F8C1',cat:'abrigo',cant:'4 frazadas',don:'Pedro L.',op:'B',vol:'Luis Mamani',punto:'Parroquia San José',est:'ENTREGADA',h:'09:45',dem:0},
+    {id:'DON-2026-04A1E0',cat:'agua',cant:'30 litros',don:'Grupo Scout 21',op:'A',vol:'—',punto:'Parroquia San José',est:'ENTREGADA',h:'Ayer',dem:0},
+    {id:'DON-2026-03C9F1',cat:'alimentos',cant:'8 kg',don:'Ana Quispe',op:'A',vol:'—',punto:'Municipalidad de Cayma',est:'ENTREGADA',h:'13 nov',dem:0},
+    {id:'DON-2026-02D0B9',cat:'medicinas',cant:'5 cajas',don:'Jorge Paredes',op:'A',vol:'—',punto:'Posta Alto Selva Alegre',est:'CANCELADA',h:'12 nov',dem:0}],
+  camps:[
+    {id:'c1',n:'Huaico Cayma 2026',meta:20000,rec:12450,cierre:'30 nov',donantes:318,est:'ACTIVA',rend:[{f:'12 nov',m:3200,d:'Compra de 640 bidones de agua de 20 L entregados en Cayma.'},{f:'16 nov',m:1850,d:'Kits de limpieza para 150 viviendas con lodo.'}]},
+    {id:'c2',n:'Heladas en zonas altoandinas',meta:15000,rec:6230,cierre:'15 dic',donantes:174,est:'ACTIVA',rend:[{f:'14 nov',m:2100,d:'Compra de 300 frazadas de 2 plazas.'}]},
+    {id:'c3',n:'Lluvias en Chiguata',meta:8000,rec:7820,cierre:'25 nov',donantes:142,est:'CERRADA',rend:[]}],
+  params:[
+    {k:'tAcepta',n:'Tiempo para aceptar una solicitud',v:5,u:'min',min:1,max:30,d:'Tiempo que tiene un voluntario para responder antes de que la solicitud pase a otro.'},
+    {k:'radio',n:'Radio de búsqueda de voluntarios',v:5,u:'km',min:1,max:30,d:'Distancia máxima entre el donante y los voluntarios que reciben la solicitud.'},
+    {k:'cap',n:'Capacidad para pausar un punto',v:90,u:'%',min:50,max:100,d:'Al llegar a este porcentaje, el punto deja de recibir donaciones nuevas.'},
+    {k:'demora',n:'Demora para marcar incidencia',v:120,u:'min',min:30,max:600,d:'Una donación sin avance por este tiempo aparece como incidencia.'},
+    {k:'mmin',n:'Monto mínimo por donación',v:1,u:'S/',min:1,max:100,d:'Monto mínimo aceptado en donaciones con tarjeta o Yape.'},
+    {k:'mmax',n:'Monto máximo por donación',v:50000,u:'S/',min:100,max:100000,d:'Monto máximo por operación, según el contrato con la pasarela.'}],
+  audit:[
+    {h:'28 nov 09:12',u:'Carmen Salas',a:'Inició sesión en el panel',o:'—'},
+    {h:'27 nov 18:40',u:'Carmen Salas',a:'Publicó rendición de S/ 1 850.00',o:'Huaico Cayma 2026'},
+    {h:'27 nov 16:05',u:'Carmen Salas',a:'Suspendió usuario',o:'Pedro Llerena (U-1006)'},
+    {h:'27 nov 11:30',u:'Carmen Salas',a:'Rechazó punto de acopio',o:'Garaje Los Pinos (PA-019)'},
+    {h:'26 nov 10:02',u:'Carmen Salas',a:'Cambió parámetro “Radio de búsqueda” de 4 a 5 km',o:'Parámetros'}],
+  feed:[
+    {t:'Donación entregada en Parroquia San José',d:'4 frazadas · Luis M.',i:'check',c:'e',h:'09:45'},
+    {t:'Pago confirmado',d:'S/ 50.00 · Huaico Cayma 2026 · Tarjeta',i:'coin',c:'a',h:'09:31'},
+    {t:'Incidencia: sin voluntario hace 3 h',d:'DON-2026-08B2C4 · Alimentos 15 kg',i:'alert',c:'w',h:'09:10'},
+    {t:'Nuevo punto de acopio por revisar',d:'Club de Madres Las Flores · Socabaya',i:'store',c:'b',h:'08:55'}]
+}}
+let S=seed();
+const UI={view:'login',tabP:'PENDIENTE',tabV:'PENDIENTE',tabD:'TODAS',qU:'',rU:'Todos',q:'',rep:{desde:'2026-11-22',hasta:'2026-11-28',tipo:'Todas'},menu:false};
+const DEMO=/^#demo/.test(location.hash);
+
+/* ---------- Capas ---------- */
+function toast(m,{tone='ok',undo}={}){const el=document.createElement('div');el.className='toast '+(tone==='ok'?'':tone);el.innerHTML=`<span class="ti">${ic(tone==='bad'?'alert':tone==='info'?'info':'check',14,2.6)}</span><span>${m}</span>${undo?'<button>Deshacer</button>':''}`;$('#toasts').appendChild(el);if(undo)el.querySelector('button').onclick=()=>{undo();el.remove()};setTimeout(()=>el.remove(),3600)}
+function closeLayer(){const l=$('#layer');$$('.drawer,.modal,.scrim',l).forEach(e=>e.classList.remove('show'));setTimeout(()=>{l.innerHTML=''},260)}
+function drawer(title,sub,body,foot){$('#layer').innerHTML=`<div class="scrim" data-a="close"></div><aside class="drawer" role="dialog" aria-modal="true"><div class="dh"><div class="grow"><h3>${title}</h3><div class="small muted">${sub}</div></div><button class="ib" data-a="close" aria-label="Cerrar">${ic('close')}</button></div><div class="db">${body}</div><div class="df">${foot}</div></aside>`;requestAnimationFrame(()=>$$('#layer .scrim,#layer .drawer').forEach(e=>e.classList.add('show')))}
+function modal(html){$('#layer').innerHTML=`<div class="scrim" data-a="close"></div><div class="modal" role="dialog" aria-modal="true">${html}</div>`;requestAnimationFrame(()=>$$('#layer .scrim,#layer .modal').forEach(e=>e.classList.add('show')))}
+function confirmar({t,d,ok='Confirmar',tone='p',extra='',onOk}){modal(`<h3>${t}</h3><p class="muted" style="margin:0">${d}</p>${extra}<div class="row" style="justify-content:flex-end"><button class="btn s" data-a="close">Cancelar</button><button class="btn ${tone}" id="mOk">${ok}</button></div>`);$('#mOk').onclick=()=>{if(onOk()!==false)closeLayer()}}
+function audit(a,o){S.audit.unshift({h:'28 nov '+hora(),u:'Carmen Salas',a,o})}
+async function busy(btn,ms=700){if(!btn)return;const h=btn.innerHTML;btn.disabled=true;btn.innerHTML='<span class="spin"></span>';await sleep(ms);btn.disabled=false;btn.innerHTML=h}
+
+/* ---------- Vistas ---------- */
+const NAV=[['dash','Tablero','chart'],['puntos','Puntos de acopio','store'],['vols','Voluntarios','truck'],['users','Usuarios','user'],['dons','Donaciones','box'],['camps','Campañas','heart'],['reps','Reportes','doc'],['params','Parámetros','sliders'],['audit','Auditoría','shield']];
+const TITLES={dash:['Tablero','Resumen de la operación en Arequipa · hoy 28 nov'],puntos:['Puntos de acopio','Aprueba o rechaza las solicitudes de nuevos puntos'],vols:['Verificación de voluntarios','Revisa DNI, licencia y vehículo antes de habilitarlos'],users:['Usuarios','Busca, suspende o reactiva cuentas'],dons:['Donaciones','Seguimiento de todas las donaciones e incidencias'],camps:['Campañas','Metas, recaudación y rendición de fondos'],reps:['Reportes','Genera reportes por fecha y tipo'],params:['Parámetros del sistema','Valores que controlan las reglas de negocio'],audit:['Auditoría','Registro de las acciones de los administradores']};
+const pend=()=>({p:S.puntos.filter(x=>x.est==='PENDIENTE').length,v:S.vols.filter(x=>x.est==='PENDIENTE').length,i:S.dons.filter(x=>x.dem>=120&&!['ENTREGADA','CANCELADA'].includes(x.est)).length});
+function render(){
+  if(!S.logged){$('#root').innerHTML=vLogin();bindLogin();return}
+  const P=pend();const [t,s]=TITLES[UI.view];
+  $('#root').innerHTML=`<div class="shell"><nav class="side ${UI.menu?'open':''}" aria-label="Menú del panel"><div class="brand">${LOGO(38)}<div><b>AyniRelief</b><small>Panel del Administrador</small></div></div>
+    <div class="navg"><span class="lbl">Operación</span>${NAV.slice(0,5).map(navBtn(P)).join('')}<span class="lbl">Fondos y control</span>${NAV.slice(5).map(navBtn(P)).join('')}</div>
+    <div class="me"><span class="av">CS</span><div class="grow"><b style="font-size:13.5px">Carmen Salas</b><div class="small" style="color:#A79FBA">Administradora</div></div><button class="ib" style="background:transparent;border-color:rgba(255,255,255,.15);color:#fff" data-a="logout" aria-label="Cerrar sesión">${ic('logout',18)}</button></div></nav>
+    <div class="main"><header class="top"><button class="ib menu-b" data-a="menu" aria-label="Abrir menú">${ic('list')}</button><div><h1>${t}</h1><div class="sub">${s}</div></div>
+      <label class="srch">${ic('search',18)}<input id="gq" placeholder="Buscar código, nombre o correo" value="${esc(UI.q)}" aria-label="Búsqueda global"></label>
+      <button class="ib" data-a="notif" aria-label="Alertas">${ic('bell',18)}${P.i?'<span class="dot"></span>':''}</button></header>
+      <main class="work anim" id="work">${V[UI.view]()}</main></div></div>`;
+  const gq=$('#gq');if(gq)gq.onkeydown=e=>{if(e.key==='Enter')buscar(gq.value)};
+  AFTER[UI.view]?.();
+}
+const navBtn=P=>([k,l,i])=>{const b=k==='puntos'?P.p:k==='vols'?P.v:k==='dons'?P.i:0;return `<button class="nv ${UI.view===k?'on':''}" data-a="view" data-v="${k}" aria-current="${UI.view===k?'page':'false'}">${ic(i,19)}<span>${l}</span>${b?`<span class="bdg">${b}</span>`:''}</button>`};
+const AFTER={};
+function vLogin(){return `<div class="login"><section class="art"><div class="brand">${LOGO(44)}<div><b style="font-size:22px">AyniRelief</b><small>Panel web del Administrador</small></div></div>
+  <h1>Coordina la ayuda de Arequipa desde un solo lugar.</h1>
+  <div class="pill-stats"><div><b>${S.puntos.filter(p=>p.est==='APROBADO').length}</b><span class="small">puntos activos</span></div><div><b>${S.camps.filter(c=>c.est==='ACTIVA').length}</b><span class="small">campañas activas</span></div><div><b>${S.vols.filter(v=>v.est==='APROBADO').length+38}</b><span class="small">voluntarios verificados</span></div></div></section>
+  <section class="frm"><form id="fl" novalidate><div><h2 style="font-size:24px">Inicia sesión</h2><p class="muted" style="margin:6px 0 0">Acceso solo para administradores de la Asociación.</p></div>
+  <div class="field" id="f-mail"><label for="lm">Correo institucional</label><input class="inp" id="lm" type="email" value="carmen.salas@aynirelief.pe" autocomplete="username"><span class="err">Escribe un correo válido.</span></div>
+  <div class="field" id="f-pw"><label for="lp">Contraseña</label><input class="inp" id="lp" type="password" value="Ayni2026!" autocomplete="current-password"><span class="err">La contraseña tiene al menos 8 caracteres.</span></div>
+  <div class="field" id="f-otp"><label for="lo">Código de verificación (2FA)</label><input class="inp" id="lo" inputmode="numeric" maxlength="6" placeholder="6 dígitos" value="482913"><span class="small muted">Demo: cualquier código de 6 dígitos funciona.</span><span class="err">Escribe los 6 dígitos de tu app de autenticación.</span></div>
+  <button class="btn p" id="lb" type="submit" style="height:48px">Ingresar al panel</button>
+  <p class="small muted" style="margin:0;text-align:center">La sesión se cierra sola tras 30 minutos sin actividad.</p></form></section></div>`}
+function bindLogin(){$('#fl').onsubmit=async e=>{e.preventDefault();let ok=true;
+  const m=$('#lm').value.trim(),p=$('#lp').value,o=$('#lo').value.trim();$$('.field').forEach(f=>f.classList.remove('bad'));
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){$('#f-mail').classList.add('bad');ok=false}
+  if(p.length<8){$('#f-pw').classList.add('bad');ok=false}
+  if(!/^\d{6}$/.test(o)){$('#f-otp').classList.add('bad');ok=false}
+  if(!ok)return;await busy($('#lb'),800);S.logged=true;UI.view='dash';render();toast('Bienvenida, Carmen')}}
+
+const V={};
+V.dash=()=>{const P=pend();const rec=S.camps.reduce((a,c)=>a+c.rec,0);
+  const days=[['Vie',18,1200],['Sáb',26,2100],['Dom',21,1650],['Lun',30,2900],['Mar',24,1800],['Mié',33,3100],['Hoy',S.dons.length+19,2450]];
+  const mx=Math.max(...days.map(d=>d[1]));const mxm=Math.max(...days.map(d=>d[2]));
+  return `<div class="grid kpis">
+    ${kpi('box','c','Donaciones físicas hoy',S.dons.filter(d=>/^\d/.test(d.h)).length+19,'+12% vs ayer','up')}
+    ${kpi('coin','a','Recaudado en campañas',solesC(rec),'+S/ 2 450 hoy','up')}
+    ${kpi('check','e','Pagos aprobados','97.8%','2 rechazados de 91','up')}
+    ${kpi('truck','b','Voluntarios disponibles','24','de 39 verificados','')}
+    ${kpi('alert','w','Incidencias abiertas',P.i,P.i?'Requieren atención':'Todo en orden',P.i?'dn':'up')}
+  </div>
+  <div class="grid two"><section class="card"><div class="row between"><h2>Donaciones de los últimos 7 días</h2><div class="leg"><span><i style="background:var(--coral)"></i>Físicas (cantidad)</span><span><i style="background:var(--acento)"></i>Dinero (S/)</span></div></div>
+    <div class="bars">${days.map(d=>`<div class="col"><div class="st"><span class="b1" style="height:0" data-h="${d[1]/mx*100}" title="${d[1]} donaciones"></span><span class="b2" style="height:0" data-h="${d[2]/mxm*100}" title="${solesC(d[2])}"></span></div><span class="lb">${d[0]}</span></div>`).join('')}</div></section>
+    <section class="card"><div class="row between"><h2>Actividad en vivo</h2><span class="chip ok">En línea</span></div><div class="feed" id="feed">${S.feed.map(fi).join('')}</div></section></div>
+  <div class="grid two"><section class="card"><div class="row between"><h2>Pendientes de aprobación</h2><span class="small muted">${P.p+P.v} por revisar</span></div>
+    ${S.puntos.filter(p=>p.est==='PENDIENTE').map(p=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--borde)"><span class="ico b">${ic('store',18)}</span><div class="grow"><b>${p.n}</b><div class="small muted">Punto de acopio · ${p.z} · ${p.f}</div></div><button class="btn sm s" data-a="openP" data-id="${p.id}">Revisar</button></div>`).join('')}
+    ${S.vols.filter(v=>v.est==='PENDIENTE').map(v=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--borde)"><span class="ico a">${ic('truck',18)}</span><div class="grow"><b>${v.n}</b><div class="small muted">Voluntario · ${v.veh} · ${v.f}</div></div><button class="btn sm s" data-a="openV" data-id="${v.id}">Revisar</button></div>`).join('')}
+    ${P.p+P.v?'':'<div class="empty">No hay nada pendiente. Buen trabajo.</div>'}</section>
+    <section class="card"><h2>Campañas activas</h2>${S.camps.filter(c=>c.est==='ACTIVA').map(c=>`<div class="stack" style="display:flex;flex-direction:column;gap:6px"><div class="row between"><b>${c.n}</b><span class="small muted tnum">${Math.round(c.rec/c.meta*100)}%</span></div><div class="prog"><i style="width:${Math.min(100,c.rec/c.meta*100)}%"></i></div><span class="small muted tnum">${solesC(c.rec)} de ${solesC(c.meta)} · cierra ${c.cierre}</span></div>`).join('')}<button class="btn s" data-a="view" data-v="camps">Ver campañas</button></section></div>`};
+AFTER.dash=()=>{requestAnimationFrame(()=>setTimeout(()=>$$('.bars [data-h]').forEach(b=>b.style.height=b.dataset.h+'%'),60))};
+const kpi=(i,c,l,v,d,cl)=>`<section class="card kpi" style="gap:8px"><div class="row between"><span class="l">${l}</span><span class="ico ${c}" style="width:34px;height:34px">${ic(i,18)}</span></div><div class="v">${v}</div><div class="d ${cl}">${d}</div></section>`;
+const fi=f=>`<div class="fi"><span class="ico ${f.c}" style="width:32px;height:32px">${ic(f.i,16)}</span><div class="grow"><b style="font-size:13px">${f.t}</b><div class="small muted">${f.d}</div></div><span class="small muted tnum">${f.h}</span></div>`;
+
+const ESTP={PENDIENTE:'warn',APROBADO:'ok',RECHAZADO:'bad'};
+V.puntos=()=>{const L=S.puntos.filter(p=>p.est===UI.tabP);
+  return `<div class="tabs">${['PENDIENTE','APROBADO','RECHAZADO'].map(t=>`<button class="tab ${UI.tabP===t?'on':''}" data-a="tabP" data-v="${t}">${{PENDIENTE:'Pendientes',APROBADO:'Aprobados',RECHAZADO:'Rechazados'}[t]}<span class="n">${S.puntos.filter(p=>p.est===t).length}</span></button>`).join('')}</div>
+  <div class="tw">${L.length?`<table><thead><tr><th>Código</th><th>Punto</th><th>Distrito</th><th>Responsable</th><th>Recibe</th><th>Solicitud</th><th>Estado</th><th></th></tr></thead><tbody>${L.map(p=>`<tr class="clk" data-a="openP" data-id="${p.id}" id="r-${p.id}"><td class="code">${p.id}</td><td><b>${p.n}</b></td><td>${p.z}</td><td>${p.resp}</td><td class="small">${p.cats.map(c=>CATN[c]).join(', ')}</td><td class="small muted">${p.f}</td><td><span class="chip ${ESTP[p.est]}">${p.est[0]+p.est.slice(1).toLowerCase()}</span></td><td>${ic('chev',18)}</td></tr>`).join('')}</tbody></table>`:`<div class="empty">No hay puntos ${UI.tabP==='PENDIENTE'?'pendientes de revisión':'en esta lista'}.</div>`}</div>`};
+V.vols=()=>{const L=S.vols.filter(v=>v.est===UI.tabV);
+  return `<div class="tabs">${['PENDIENTE','APROBADO','RECHAZADO'].map(t=>`<button class="tab ${UI.tabV===t?'on':''}" data-a="tabV" data-v="${t}">${{PENDIENTE:'Por verificar',APROBADO:'Verificados',RECHAZADO:'Rechazados'}[t]}<span class="n">${S.vols.filter(v=>v.est===t).length}</span></button>`).join('')}</div>
+  <div class="tw">${L.length?`<table><thead><tr><th>Código</th><th>Voluntario</th><th>DNI</th><th>Vehículo</th><th>Placa</th><th>Zona</th><th>Estado</th><th></th></tr></thead><tbody>${L.map(v=>`<tr class="clk" data-a="openV" data-id="${v.id}" id="r-${v.id}"><td class="code">${v.id}</td><td><b>${v.n}</b></td><td class="tnum">${v.dni.slice(0,4)}••••</td><td>${v.veh}</td><td class="code">${v.placa}</td><td>${v.z}</td><td><span class="chip ${ESTP[v.est]}">${{PENDIENTE:'Por verificar',APROBADO:'Verificado',RECHAZADO:'Rechazado'}[v.est]}</span></td><td>${ic('chev',18)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No hay voluntarios en esta lista.</div>'}</div>`};
+V.users=()=>{let L=S.users.filter(u=>(UI.rU==='Todos'||u.r===UI.rU)&&(!UI.qU||(u.n+u.c+u.id).toLowerCase().includes(UI.qU.toLowerCase())));
+  return `<div class="row" style="flex-wrap:wrap"><input class="inp" id="qU" placeholder="Buscar por nombre, correo o código" value="${esc(UI.qU)}" style="max-width:320px" aria-label="Buscar usuarios"><div class="tabs">${['Todos','Donante','Voluntario','Encargado'].map(r=>`<button class="tab ${UI.rU===r?'on':''}" data-a="rU" data-v="${r}">${r}</button>`).join('')}</div></div>
+  <div class="tw">${L.length?`<table><thead><tr><th>Código</th><th>Nombre</th><th>Correo</th><th>Rol</th><th>Registro</th><th>Última actividad</th><th>Estado</th><th></th></tr></thead><tbody>${L.map(u=>`<tr id="r-${u.id}"><td class="code">${u.id}</td><td><b>${u.n}</b></td><td class="small">${u.c}</td><td>${u.r}</td><td class="small muted">${u.f}</td><td class="small muted">${u.act}</td><td><span class="chip ${u.est==='ACTIVO'?'ok':'bad'}">${u.est==='ACTIVO'?'Activo':'Suspendido'}</span></td><td><button class="btn sm ${u.est==='ACTIVO'?'d':'s'}" data-a="${u.est==='ACTIVO'?'suspend':'react'}" data-id="${u.id}">${u.est==='ACTIVO'?'Suspender':'Reactivar'}</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Sin resultados. Prueba con otro nombre o rol.</div>'}</div>`};
+AFTER.users=()=>{const q=$('#qU');q.oninput=()=>{UI.qU=q.value;clearTimeout(q._t);q._t=setTimeout(()=>{render();const n=$('#qU');n.focus();n.setSelectionRange(n.value.length,n.value.length)},250)}};
+const ESTD={PENDIENTE:['Pendiente','warn'],BUSCANDO:['Buscando voluntario','warn'],ACEPTADA:['Voluntario asignado','pur'],EN_RUTA:['En camino','mag'],ENTREGADA:['Entregada','ok'],CANCELADA:['Cancelada','bad']};
+V.dons=()=>{const inc=d=>d.dem>=120&&!['ENTREGADA','CANCELADA'].includes(d.est);
+  const L=S.dons.filter(d=>UI.tabD==='TODAS'||(UI.tabD==='INC'?inc(d):UI.tabD==='CURSO'?!['ENTREGADA','CANCELADA'].includes(d.est):['ENTREGADA','CANCELADA'].includes(d.est)));
+  return `<div class="tabs">${[['TODAS','Todas'],['CURSO','En curso'],['INC','Incidencias'],['FIN','Finalizadas']].map(([k,l])=>`<button class="tab ${UI.tabD===k?'on':''}" data-a="tabD" data-v="${k}">${l}<span class="n">${S.dons.filter(d=>k==='TODAS'||(k==='INC'?inc(d):k==='CURSO'?!['ENTREGADA','CANCELADA'].includes(d.est):['ENTREGADA','CANCELADA'].includes(d.est))).length}</span></button>`).join('')}</div>
+  <div class="tw"><table><thead><tr><th>Código</th><th>Contenido</th><th>Donante</th><th>Modalidad</th><th>Voluntario</th><th>Punto</th><th>Hora</th><th>Estado</th></tr></thead><tbody>${L.map(d=>`<tr class="clk ${inc(d)?'inc':''}" data-a="openD" data-id="${d.id}" id="r-${d.id}"><td class="code">${d.id}</td><td>${CATN[d.cat]} · ${d.cant}</td><td>${d.don}</td><td class="small">${d.op==='A'?'Lo lleva el donante':'Recojo por voluntario'}</td><td>${d.vol}</td><td class="small">${d.punto}</td><td class="small muted tnum">${d.h}</td><td><span class="chip ${ESTD[d.est][1]}">${ESTD[d.est][0]}</span>${inc(d)?` <span class="chip bad plain">${Math.floor(d.dem/60)} h sin avance</span>`:''}</td></tr>`).join('')}</tbody></table></div>`};
+V.camps=()=>`<div class="row between"><span class="muted">${S.camps.length} campañas · ${S.camps.filter(c=>c.est==='ACTIVA').length} activas</span><button class="btn a" data-a="newCamp">${ic('plus',18)} Nueva campaña</button></div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">${S.camps.map(c=>{const ej=c.rend.reduce((a,r)=>a+r.m,0);return `<section class="card" id="c-${c.id}"><div class="row between"><span class="chip ${c.est==='ACTIVA'?'ok':'gray'}">${c.est==='ACTIVA'?'Activa':'Cerrada'}</span><span class="small muted">Cierra ${c.cierre}</span></div><h2>${c.n}</h2><div class="prog"><i style="width:${Math.min(100,c.rec/c.meta*100)}%"></i></div>
+    <div class="kv"><span>Recaudado</span><span class="tnum">${soles(c.rec)}</span></div><div class="kv"><span>Meta</span><span class="tnum">${soles(c.meta)}</span></div><div class="kv"><span>Ejecutado y rendido</span><span class="tnum">${soles(ej)}</span></div><div class="kv"><span>Donantes</span><span class="tnum">${c.donantes}</span></div>
+    <div class="row"><button class="btn s grow" data-a="openC" data-id="${c.id}">Ver rendiciones (${c.rend.length})</button><button class="btn p" data-a="newRend" data-id="${c.id}">${ic('plus',16)} Rendición</button></div></section>`}).join('')}</div>`;
+V.reps=()=>{const R=UI.rep;const rows=[['22 nov',21,'S/ 1 650.00',3],['23 nov',30,'S/ 2 900.00',1],['24 nov',24,'S/ 1 800.00',0],['25 nov',33,'S/ 3 100.00',2],['26 nov',27,'S/ 2 140.00',1],['27 nov',29,'S/ 2 680.00',2],['28 nov',S.dons.length+19,'S/ 2 450.00',pend().i]];
+  return `<section class="card"><h2>Filtros</h2><div class="row" style="flex-wrap:wrap;align-items:flex-end;gap:14px"><div class="field"><label for="rd">Desde</label><input class="inp" type="date" id="rd" value="${R.desde}"></div><div class="field"><label for="rh">Hasta</label><input class="inp" type="date" id="rh" value="${R.hasta}"></div><div class="field"><label for="rt">Tipo</label><select class="inp" id="rt">${['Todas','Físicas','Dinero','Incidencias'].map(t=>`<option ${R.tipo===t?'selected':''}>${t}</option>`).join('')}</select></div><button class="btn p" data-a="genRep" id="gb">Generar reporte</button><button class="btn s" data-a="csv">${ic('copy',16)} Copiar como CSV</button></div><div class="err" id="rerr">La fecha “Hasta” debe ser igual o posterior a “Desde”.</div></section>
+  <div class="tw"><table id="rtab"><thead><tr><th>Fecha</th><th class="num">Donaciones físicas</th><th class="num">Recaudado</th><th class="num">Incidencias</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td class="num">${r[1]}</td><td class="num">${r[2]}</td><td class="num">${r[3]}</td></tr>`).join('')}<tr><td><b>Total</b></td><td class="num"><b>${rows.reduce((a,r)=>a+r[1],0)}</b></td><td class="num"><b>S/ 16 720.00</b></td><td class="num"><b>${rows.reduce((a,r)=>a+r[3],0)}</b></td></tr></tbody></table></div>`};
+V.params=()=>`<div class="tw"><table><thead><tr><th>Parámetro</th><th>Descripción</th><th class="num">Valor</th><th>Unidad</th></tr></thead><tbody>${S.params.map(p=>`<tr><td><b>${p.n}</b></td><td class="small muted" style="max-width:340px">${p.d}</td><td class="num"><div class="field" id="pf-${p.k}" style="align-items:flex-end"><input class="inp" style="width:110px;text-align:right" inputmode="numeric" id="p-${p.k}" value="${p.v}" aria-label="${p.n}"><span class="err">Entre ${p.min} y ${p.max}</span></div></td><td>${p.u}</td></tr>`).join('')}</tbody></table></div>
+  <div class="row" style="justify-content:flex-end"><button class="btn s" data-a="view" data-v="params">Descartar cambios</button><button class="btn p" data-a="saveParams" id="sp">Guardar parámetros</button></div>`;
+V.audit=()=>`<div class="tw"><table><thead><tr><th>Fecha y hora</th><th>Administrador</th><th>Acción</th><th>Objeto</th></tr></thead><tbody>${S.audit.map((a,i)=>`<tr class="${i===0&&S._newAudit?'flash':''}"><td class="small tnum">${a.h}</td><td>${a.u}</td><td><b>${a.a}</b></td><td class="small">${esc(a.o)}</td></tr>`).join('')}</tbody></table></div><p class="small muted" style="margin:0">El registro no se puede editar ni borrar. Se conserva 5 años.</p>`;
+AFTER.audit=()=>{S._newAudit=false};
+
+/* ---------- Detalles ---------- */
+function openP(id){const p=S.puntos.find(x=>x.id===id);
+  drawer(p.n,`${p.id} · Solicitado el ${p.f}`,`<div class="minimap"><span class="pp"></span></div>
+    <div><div class="kv"><span>Dirección</span><span>${p.dir}</span></div><div class="kv"><span>Distrito</span><span>${p.z}</span></div><div class="kv"><span>Responsable</span><span>${p.resp}</span></div><div class="kv"><span>Teléfono</span><span>${p.tel}</span></div><div class="kv"><span>Horario</span><span>${p.hor}</span></div><div class="kv"><span>Área de almacén</span><span>${p.area}</span></div><div class="kv"><span>Recibe</span><span>${p.cats.map(c=>CATN[c]).join(', ')}</span></div></div>
+    <div class="doc"><span class="th">${ic('store',26)}</span><div class="grow"><b>Foto del local</b><div class="small muted">fachada.jpg · 1.2 MB</div></div><button class="btn sm s" data-a="toastI" data-m="Vista previa de la foto (ejemplo)">Ver</button></div>
+    ${p.est==='PENDIENTE'?`<div><b style="font-size:13.5px">Lista de revisión</b>${['La dirección coincide con la ubicación en el mapa','La foto muestra un espacio techado y seguro','El responsable respondió la llamada de verificación'].map((t,i)=>`<label class="ck"><input type="checkbox" class="pck" id="pck${i}">${t}</label>`).join('')}</div>`:''}
+    ${p.est==='RECHAZADO'?`<div class="card" style="background:var(--peligro-claro);border:0;box-shadow:none"><b>Motivo del rechazo</b><span>${p.mot}</span></div>`:''}`,
+    p.est==='PENDIENTE'?`<button class="btn d" data-a="rejP" data-id="${p.id}">Rechazar</button><button class="btn ok" data-a="okP" data-id="${p.id}" id="okP">${ic('check',18)} Aprobar punto</button>`:`<button class="btn s" data-a="close">Cerrar</button>`);
+}
+function openV(id){const v=S.vols.find(x=>x.id===id);
+  drawer(v.n,`${v.id} · Registrado el ${v.f}`,`<div><div class="kv"><span>DNI</span><span class="tnum">${v.dni}</span></div><div class="kv"><span>Vehículo</span><span>${v.veh}</span></div><div class="kv"><span>Placa</span><span class="code">${v.placa}</span></div><div class="kv"><span>Licencia</span><span>${v.lic}</span></div><div class="kv"><span>Zona habitual</span><span>${v.z}</span></div></div>
+    ${[['DNI (anverso)','dni_frente.jpg'],['Licencia de conducir','licencia.jpg'],['Tarjeta de propiedad','tarjeta_vehiculo.jpg']].map(([t,f])=>`<div class="doc"><span class="th">${ic('doc',24)}</span><div class="grow"><b>${t}</b><div class="small muted">${f}</div></div><button class="btn sm s" data-a="toastI" data-m="Vista previa de ${t} (ejemplo)">Ver</button></div>`).join('')}
+    ${v.est==='PENDIENTE'?`<div class="card" style="background:var(--fondo);border:0;box-shadow:none;gap:4px"><b style="font-size:13.5px">Validación automática</b><div class="row small" style="color:var(--exito)">${ic('check',16)} DNI válido en RENIEC (consulta simulada)</div><div class="row small" style="color:var(--exito)">${ic('check',16)} Licencia vigente y categoría permitida</div><div class="row small" style="color:var(--alerta)">${ic('alert',16)} Revisar a mano que la placa coincida con la foto</div></div>`:''}`,
+    v.est==='PENDIENTE'?`<button class="btn d" data-a="rejV" data-id="${v.id}">Rechazar</button><button class="btn ok" data-a="okV" data-id="${v.id}" id="okV">${ic('check',18)} Verificar voluntario</button>`:`<button class="btn s" data-a="close">Cerrar</button>`);
+}
+function openD(id){const d=S.dons.find(x=>x.id===id);const inc=d.dem>=120&&!['ENTREGADA','CANCELADA'].includes(d.est);
+  const tl=[['Registrada',d.h,1],['Voluntario asignado',d.op==='B'&&!['BUSCANDO','PENDIENTE'].includes(d.est)?'Sí':'',d.op==='B'],['En camino',d.est==='EN_RUTA'?'Ahora':'',d.op==='B'],['Entregada en el punto',d.est==='ENTREGADA'?'Sí':'',1]].filter(x=>x[2]);
+  drawer(d.id,`${CATN[d.cat]} · ${d.cant}`,`${inc?`<div class="card" style="background:var(--peligro-claro);border:0;box-shadow:none;gap:4px"><b style="color:var(--peligro)">Incidencia: ${Math.floor(d.dem/60)} h sin avance</b><span class="small">Supera el límite de ${S.params.find(p=>p.k==='demora').v} min configurado en Parámetros.</span></div>`:''}
+    <div><div class="kv"><span>Estado</span><span><span class="chip ${ESTD[d.est][1]}">${ESTD[d.est][0]}</span></span></div><div class="kv"><span>Donante</span><span>${d.don}</span></div><div class="kv"><span>Modalidad</span><span>${d.op==='A'?'Lo lleva el donante':'Recojo por voluntario'}</span></div><div class="kv"><span>Voluntario</span><span>${d.vol}</span></div><div class="kv"><span>Punto de destino</span><span>${d.punto}</span></div></div>
+    <div><b style="font-size:13.5px">Historial</b>${tl.map(t=>`<div class="row small" style="padding:6px 0">${t[1]?`<span class="ico e" style="width:24px;height:24px;border-radius:50%">${ic('check',13,3)}</span>`:'<span class="ico" style="width:24px;height:24px;border-radius:50%;background:var(--fondo)"></span>'}<span class="grow">${t[0]}</span><span class="muted">${t[1]}</span></div>`).join('')}</div>`,
+    inc?`<button class="btn d" data-a="cancD" data-id="${d.id}">Cancelar por incidencia</button><button class="btn p" data-a="reasD" data-id="${d.id}">Reasignar voluntario</button>`:`<button class="btn s" data-a="close">Cerrar</button>`);
+}
+function openC(id){const c=S.camps.find(x=>x.id===id);
+  drawer(c.n,`Rendiciones publicadas · cierra ${c.cierre}`,c.rend.length?c.rend.map(r=>`<div class="card" style="box-shadow:none"><div class="row between"><b class="tnum">${soles(r.m)}</b><span class="small muted">${r.f}</span></div><span>${r.d}</span><div class="doc" style="padding:8px"><span class="th" style="width:44px;height:40px">${ic('doc',20)}</span><span class="small grow">comprobante.pdf</span></div></div>`).join(''):'<div class="empty">Esta campaña aún no tiene rendiciones.</div>',`<button class="btn p" data-a="newRend" data-id="${c.id}">${ic('plus',16)} Publicar rendición</button>`)}
+function buscar(q){q=q.trim().toLowerCase();if(!q)return;
+  const p=S.puntos.find(x=>(x.id+x.n).toLowerCase().includes(q));if(p){UI.view='puntos';UI.tabP=p.est;render();openP(p.id);return}
+  const v=S.vols.find(x=>(x.id+x.n+x.placa).toLowerCase().includes(q));if(v){UI.view='vols';UI.tabV=v.est;render();openV(v.id);return}
+  const d=S.dons.find(x=>(x.id+x.don).toLowerCase().includes(q));if(d){UI.view='dons';UI.tabD='TODAS';render();openD(d.id);return}
+  const u=S.users.find(x=>(x.id+x.n+x.c).toLowerCase().includes(q));if(u){UI.view='users';UI.qU=u.n;UI.rU='Todos';render();return}
+  toast('No encontramos “'+esc(q)+'”. Prueba con un código como DON-2026-08B2C4.',{tone:'bad'})}
+function motivoModal(t,d,onOk){modal(`<h3>${t}</h3><p class="muted" style="margin:0">${d}</p><div class="field" id="f-mot"><label for="mot">Motivo (lo verá el solicitante)</label><textarea class="inp" id="mot" placeholder="Ej.: la dirección no coincide con la foto"></textarea><span class="err">Escribe un motivo de al menos 10 caracteres.</span></div><div class="row" style="justify-content:flex-end"><button class="btn s" data-a="close">Cancelar</button><button class="btn dd" id="mOk">Rechazar</button></div>`);
+  $('#mOk').onclick=()=>{const m=$('#mot').value.trim();if(m.length<10){$('#f-mot').classList.add('bad');return}closeLayer();onOk(m)}}
+
+/* ---------- Acciones ---------- */
+const A={
+  close:()=>closeLayer(),
+  menu:()=>{UI.menu=!UI.menu;$('.side').classList.toggle('open',UI.menu)},
+  view:el=>{UI.view=el.dataset.v;UI.menu=false;closeLayer();render()},
+  logout:()=>confirmar({t:'¿Cerrar sesión?',d:'Volverás a la pantalla de ingreso.',ok:'Cerrar sesión',onOk:()=>{S.logged=false;render()}}),
+  notif:()=>{const P=pend();drawer('Alertas',`${P.i+P.p+P.v} requieren atención`,`${P.i?`<div class="card" style="box-shadow:none"><b>${P.i} incidencias abiertas</b><span class="small muted">Donaciones sin avance por más de 2 horas.</span><button class="btn s" data-a="goInc">Ver incidencias</button></div>`:''}${P.p?`<div class="card" style="box-shadow:none"><b>${P.p} puntos de acopio por revisar</b><button class="btn s" data-a="view" data-v="puntos">Revisar puntos</button></div>`:''}${P.v?`<div class="card" style="box-shadow:none"><b>${P.v} voluntarios por verificar</b><button class="btn s" data-a="view" data-v="vols">Revisar voluntarios</button></div>`:''}${P.i+P.p+P.v?'':'<div class="empty">No hay alertas.</div>'}`,`<button class="btn s" data-a="close">Cerrar</button>`)},
+  goInc:()=>{UI.view='dons';UI.tabD='INC';closeLayer();render()},
+  tabP:el=>{UI.tabP=el.dataset.v;render()},tabV:el=>{UI.tabV=el.dataset.v;render()},tabD:el=>{UI.tabD=el.dataset.v;render()},rU:el=>{UI.rU=el.dataset.v;render()},
+  openP:el=>openP(el.dataset.id),openV:el=>openV(el.dataset.id),openD:el=>openD(el.dataset.id),openC:el=>openC(el.dataset.id),
+  toastI:el=>toast(el.dataset.m,{tone:'info'}),
+  okP:async el=>{const p=S.puntos.find(x=>x.id===el.dataset.id);if($$('.pck').some(c=>!c.checked)){toast('Completa la lista de revisión antes de aprobar',{tone:'bad'});return}
+    await busy(el,700);p.est='APROBADO';audit('Aprobó punto de acopio',`${p.n} (${p.id})`);S.feed.unshift({t:'Punto aprobado',d:`${p.n} ya aparece en el mapa`,i:'store',c:'e',h:hora()});closeLayer();render();
+    toast(`${p.n} aprobado. Ya aparece en el mapa de los donantes.`,{undo:()=>{p.est='PENDIENTE';S.audit.shift();render()}})},
+  rejP:el=>{const p=S.puntos.find(x=>x.id===el.dataset.id);motivoModal(`Rechazar ${p.n}`,'El responsable recibirá un correo con el motivo y podrá corregir su solicitud.',m=>{p.est='RECHAZADO';p.mot=m;audit('Rechazó punto de acopio',`${p.n} (${p.id})`);render();toast('Solicitud rechazada y notificada',{tone:'info'})})},
+  okV:async el=>{const v=S.vols.find(x=>x.id===el.dataset.id);await busy(el,700);v.est='APROBADO';audit('Verificó voluntario',`${v.n} (${v.id})`);S.feed.unshift({t:'Voluntario verificado',d:`${v.n} · ${v.veh}`,i:'shield',c:'e',h:hora()});closeLayer();render();
+    toast(`${v.n} verificado. Ya puede recibir solicitudes.`,{undo:()=>{v.est='PENDIENTE';S.audit.shift();render()}})},
+  rejV:el=>{const v=S.vols.find(x=>x.id===el.dataset.id);motivoModal(`Rechazar a ${v.n}`,'Recibirá un aviso con el motivo y podrá volver a subir sus documentos.',m=>{v.est='RECHAZADO';audit('Rechazó voluntario',`${v.n} (${v.id})`);render();toast('Voluntario rechazado y notificado',{tone:'info'})})},
+  suspend:el=>{const u=S.users.find(x=>x.id===el.dataset.id);motivoModal(`Suspender a ${u.n}`,'No podrá iniciar sesión hasta que lo reactives.',m=>{u.est='SUSPENDIDO';u.mot=m;audit('Suspendió usuario',`${u.n} (${u.id})`);render();toast(`${u.n} suspendido`,{tone:'info',undo:()=>{u.est='ACTIVO';S.audit.shift();render()}})});const b=$('#mOk');if(b)b.textContent='Suspender'},
+  react:el=>{const u=S.users.find(x=>x.id===el.dataset.id);confirmar({t:`¿Reactivar a ${u.n}?`,d:u.mot?`Fue suspendido por: “${esc(u.mot)}”`:'Podrá volver a usar la app.',ok:'Reactivar',onOk:()=>{u.est='ACTIVO';audit('Reactivó usuario',`${u.n} (${u.id})`);render();toast(`${u.n} reactivado`)}})},
+  cancD:el=>{const d=S.dons.find(x=>x.id===el.dataset.id);confirmar({t:'¿Cancelar esta donación?',d:'Avisaremos al donante y al voluntario. No se puede deshacer.',ok:'Cancelar donación',tone:'dd',onOk:()=>{d.est='CANCELADA';d.dem=0;audit('Canceló donación por incidencia',d.id);render();toast('Donación cancelada y notificada',{tone:'info'})}})},
+  reasD:el=>{const d=S.dons.find(x=>x.id===el.dataset.id);modal(`<h3>Reasignar voluntario</h3><p class="muted" style="margin:0">Elige a un voluntario disponible cerca de ${d.punto}.</p>${[['Luis Mamani','1.2 km · Toyota Yaris'],['Diego Huamán','2.0 km · Toyota Hilux'],['Mariela Torres','2.6 km · Moto']].filter(v=>S.vols.find(x=>x.n===v[0])?.est!=='PENDIENTE').map(([n,dd],i)=>`<label class="ck" style="border:1.5px solid var(--borde);border-radius:12px;padding:10px 12px"><input type="radio" name="rv" value="${n}" ${i===0?'checked':''}><span class="grow"><b>${n}</b><div class="small muted">${dd}</div></span></label>`).join('')}<div class="row" style="justify-content:flex-end"><button class="btn s" data-a="close">Cancelar</button><button class="btn p" id="mOk">Reasignar y avisar</button></div>`);
+    $('#mOk').onclick=()=>{const n=$('input[name=rv]:checked').value;d.vol=n;d.est='ACEPTADA';d.dem=0;audit('Reasignó voluntario',`${d.id} → ${n}`);closeLayer();render();toast(`Asignado a ${n}. Le enviamos la solicitud.`)}},
+  newCamp:()=>{modal(`<h3>Nueva campaña</h3><div class="field" id="f-cn"><label for="cn">Nombre</label><input class="inp" id="cn" placeholder="Ej.: Friaje en Polobaya"><span class="err">Escribe un nombre de al menos 5 caracteres.</span></div><div class="row" style="align-items:flex-start;gap:12px"><div class="field grow" id="f-cm"><label for="cm">Meta (S/)</label><input class="inp" id="cm" inputmode="numeric" placeholder="10000"><span class="err">Entre S/ 500 y S/ 1 000 000.</span></div><div class="field grow" id="f-cf"><label for="cf">Fecha de cierre</label><input class="inp" id="cf" type="date"><span class="err">Elige una fecha futura.</span></div></div><div class="field"><label for="cd">Descripción</label><textarea class="inp" id="cd" placeholder="Qué se necesita y para quién"></textarea></div><div class="row" style="justify-content:flex-end"><button class="btn s" data-a="close">Cancelar</button><button class="btn a" id="mOk">Publicar campaña</button></div>`);
+    $('#mOk').onclick=()=>{let ok=true;$$('.modal .field').forEach(f=>f.classList.remove('bad'));const n=$('#cn').value.trim(),m=+$('#cm').value,f=$('#cf').value;
+      if(n.length<5){$('#f-cn').classList.add('bad');ok=false}if(!(m>=500&&m<=1e6)){$('#f-cm').classList.add('bad');ok=false}if(!f||new Date(f)<new Date()){$('#f-cf').classList.add('bad');ok=false}if(!ok)return;
+      const d=new Date(f+'T12:00');S.camps.unshift({id:'c'+Date.now(),n,meta:m,rec:0,cierre:d.toLocaleDateString('es-PE',{day:'2-digit',month:'short'}),donantes:0,est:'ACTIVA',rend:[]});audit('Creó campaña',n);closeLayer();render();toast('Campaña publicada. Ya aparece en la app de los donantes.')}},
+  newRend:el=>{const c=S.camps.find(x=>x.id===el.dataset.id);modal(`<h3>Publicar rendición</h3><p class="muted" style="margin:0">${c.n} · disponible ${soles(c.rec-c.rend.reduce((a,r)=>a+r.m,0))}</p><div class="field" id="f-rm"><label for="rm">Monto gastado (S/)</label><input class="inp" id="rm" inputmode="decimal" placeholder="1200.00"><span class="err">El monto debe ser mayor a 0 y no superar lo disponible.</span></div><div class="field" id="f-rd"><label for="rdd">¿En qué se usó?</label><textarea class="inp" id="rdd" placeholder="Ej.: compra de 200 frazadas entregadas en Caylloma"></textarea><span class="err">Describe el gasto en al menos 15 caracteres.</span></div><div class="field"><label for="rf">Comprobante (PDF, opcional)</label><input class="inp" id="rf" type="file" accept="application/pdf"></div><div class="row" style="justify-content:flex-end"><button class="btn s" data-a="close">Cancelar</button><button class="btn p" id="mOk">Publicar rendición</button></div>`);
+    $('#mOk').onclick=()=>{$$('.modal .field').forEach(f=>f.classList.remove('bad'));const m=parseFloat($('#rm').value),d=$('#rdd').value.trim();const disp=c.rec-c.rend.reduce((a,r)=>a+r.m,0);let ok=true;
+      if(!(m>0&&m<=disp)){$('#f-rm').classList.add('bad');ok=false}if(d.length<15){$('#f-rd').classList.add('bad');ok=false}if(!ok)return;
+      c.rend.unshift({f:'28 nov',m,d});audit(`Publicó rendición de ${soles(m)}`,c.n);closeLayer();UI.view='camps';render();toast('Rendición publicada. Los donantes reciben una notificación.')}},
+  genRep:async el=>{const d=$('#rd').value,h=$('#rh').value;$('#rerr').style.display='none';if(h<d){$('#rerr').style.display='block';return}UI.rep={desde:d,hasta:h,tipo:$('#rt').value};await busy(el,700);render();toast('Reporte generado')},
+  csv:async()=>{const t=$$('#rtab tr').map(r=>[...r.cells].map(c=>c.textContent.trim()).join(',')).join('\n');try{await navigator.clipboard.writeText(t);toast('CSV copiado. Pégalo en Excel o Google Sheets.')}catch(e){modal(`<h3>Copia el CSV</h3><textarea class="inp" style="min-height:200px" readonly>${esc(t)}</textarea><div class="row" style="justify-content:flex-end"><button class="btn p" data-a="close">Listo</button></div>`)}},
+  saveParams:async el=>{let ok=true;const vals={};S.params.forEach(p=>{const f=$('#pf-'+p.k);f.classList.remove('bad');const v=Number($('#p-'+p.k).value);if(!(v>=p.min&&v<=p.max)){f.classList.add('bad');ok=false}vals[p.k]=v});if(!ok){toast('Revisa los valores marcados en rojo',{tone:'bad'});return}
+    await busy(el,700);const ch=S.params.filter(p=>p.v!==vals[p.k]);ch.forEach(p=>{audit(`Cambió “${p.n}” de ${p.v} a ${vals[p.k]} ${p.u}`,'Parámetros');p.v=vals[p.k]});render();toast(ch.length?`${ch.length} parámetro${ch.length>1?'s':''} actualizado${ch.length>1?'s':''}. Se aplica de inmediato.`:'No había cambios que guardar',{tone:ch.length?'ok':'info'})}
+};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const f=A[el.dataset.a];if(f){e.preventDefault();f(el,e)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLayer()});
+setInterval(()=>{S.dons.forEach(d=>{if(!['ENTREGADA','CANCELADA'].includes(d.est)&&d.dem>0)d.dem+=1})},60000);
+setInterval(()=>{if(!S.logged||UI.view!=='dash'||DEMO)return;const opts=[{t:'Pago confirmado',d:'S/ 20.00 · Heladas en zonas altoandinas · Yape',i:'coin',c:'a'},{t:'Donación registrada',d:'Agua 24 L · Opción B · Yanahuara',i:'box',c:'c'},{t:'Voluntario aceptó una solicitud',d:'Diego H. · 2.1 km',i:'truck',c:'b'}];const f={...opts[Math.floor(Math.random()*opts.length)],h:hora()};S.feed.unshift(f);const fd=$('#feed');if(fd){fd.insertAdjacentHTML('afterbegin',fi(f));fd.firstElementChild.classList.add('new')}},9000);
+
+/* ---------- Modo demostración (#demo) ---------- */
+const HAND=`<svg viewBox="0 0 48 48" width="46" height="46"><path d="M18.5 7a3.5 3.5 0 0 1 7 0v12.5l9.6 2.2a4 4 0 0 1 3 4.5l-1.4 10.2a7 7 0 0 1-6.9 6H24a8 8 0 0 1-6.4-3.2l-7.4-9.7a3.2 3.2 0 0 1 4.8-4.2l3.5 3.2z" fill="#fff" stroke="#2E2640" stroke-width="2.4" stroke-linejoin="round"/></svg>`;
+const post=(t,i)=>{try{parent.postMessage({ayni:'cap',t,i},'*')}catch(e){}};
+async function wf(sel,t=5000){const s=Date.now();while(Date.now()-s<t){const el=$(sel);if(el&&el.getClientRects().length)return el;await sleep(120)}throw new Error('no '+sel)}
+async function tap(sel,w=900){const el=await wf(sel);el.scrollIntoView({block:'nearest',behavior:'smooth'});await sleep(250);const r=el.getBoundingClientRect(),h=$('#demoHand');h.style.display='block';h.style.left=(r.left+r.width/2-20)+'px';h.style.top=(r.top+r.height/2-4)+'px';await sleep(650);h.classList.remove('tap');void h.offsetWidth;h.classList.add('tap');await sleep(180);el.click();await sleep(w)}
+async function typeIn(sel,txt){const el=await wf(sel);el.focus();el.value='';for(const ch of txt){el.value+=ch;el.dispatchEvent(new Event('input',{bubbles:true}));await sleep(55)}}
+async function demo(){$('#demoHand').innerHTML=HAND;const n=[0];const c=t=>post(t,n[0]++);
+  try{
+  c('Ingreso seguro con verificación en dos pasos');await sleep(900);await tap('#lb',1600);
+  c('Tablero: indicadores del día y actividad en vivo');await sleep(2600);
+  c('Revisar un punto de acopio pendiente');await tap('[data-a="openP"][data-id="PA-032"]',1100);
+  c('Lista de revisión antes de aprobar');for(const i of [0,1,2])await tap('#pck'+i,350);
+  c('Aprobar: el punto aparece en el mapa de la app');await tap('#okP',1800);
+  c('Verificar a un voluntario nuevo');await tap('.nv[data-v="vols"]',900);await tap('[data-a="openV"][data-id="V-118"]',1500);await tap('#okV',1800);
+  c('Incidencias: donaciones sin avance');await tap('.nv[data-v="dons"]',800);await tap('[data-a="tabD"][data-v="INC"]',900);await tap('[data-a="openD"][data-id="DON-2026-08B2C4"]',1300);await tap('[data-a="reasD"]',900);await tap('#mOk',1800);
+  c('Campañas: publicar una rendición de fondos');await tap('.nv[data-v="camps"]',900);await tap('#c-c2 [data-a="newRend"]',700);await typeIn('#rm','1500');await typeIn('#rdd','Compra de 200 frazadas para Caylloma');await tap('#mOk',1800);
+  c('Auditoría: cada acción queda registrada');await tap('.nv[data-v="audit"]',2600);
+  c('Fin de la demostración');post('done');
+  }catch(e){post('Demostración detenida: '+e.message)}
+  $('#demoHand').style.display='none';
+}
+render();
+if(DEMO)setTimeout(demo,900);
+}
+</script>
+</body>
+</html>
