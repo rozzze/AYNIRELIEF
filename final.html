@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AyniRelief · Examen final · Validación HEART</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<style>
+/* VOICE: exposición universitaria segura y cálida. IDEA: la app se presenta a sí misma; cada demo es la app real usándose sola.
+   PICTURE: teléfono y laptop con el prototipo en vivo. COLOUR: ciruela profundo con coral y lila de la marca. TYPE: Plus Jakarta Sans + Inter.
+   LAYOUT: escenario 16:9 de 1600×900 que se escala a la ventana; barra superior con orador, tiempo y avance. */
+:root{--bg:#1B1524;--bg2:#251C33;--card:#2F2442;--line:#3E3154;--ink:#F6F1FA;--ink2:#C9BFD8;--ink3:#9286A8;
+  --coral:#FF7B89;--acento:#C77DBA;--plum:#8A5082;--primario:#6F5F90;--azul:#758EB7;--turq:#A5CAD2;--ok:#5BD3A4;--warn:#F2C46B;--bad:#FF8A9A;
+  --ft:"Plus Jakarta Sans","Inter",system-ui,sans-serif;--fb:"Inter",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:#0F0B15;color:var(--ink);font-family:var(--fb);overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--turq);outline-offset:3px}
+#wrap{position:fixed;inset:0;overflow:hidden}
+#stage{width:1600px;height:900px;position:absolute;left:50%;top:50%;transform-origin:center center;background:var(--bg);overflow:hidden;border-radius:6px}
+.bgfx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.blob{position:absolute;border-radius:50%;filter:blur(80px);opacity:.35;animation:float 18s ease-in-out infinite alternate}
+.b1{width:620px;height:620px;background:var(--plum);left:-180px;top:-200px}
+.b2{width:520px;height:520px;background:var(--coral);right:-160px;bottom:-220px;opacity:.22;animation-delay:-6s}
+.b3{width:380px;height:380px;background:var(--primario);right:30%;top:40%;opacity:.25;animation-delay:-11s}
+@keyframes float{to{transform:translate(60px,40px) scale(1.12)}}
+/* barra superior */
+.bar{position:absolute;top:0;left:0;right:0;height:64px;display:flex;align-items:center;gap:18px;padding:0 36px;z-index:20;font-size:15px}
+.bar .brand{display:flex;align-items:center;gap:10px;font-family:var(--ft);font-weight:800;font-size:19px}
+.spk{display:flex;align-items:center;gap:9px;padding:6px 14px 6px 6px;border-radius:22px;background:rgba(255,255,255,.07);transition:all .4s}
+.spk i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:13px;color:#fff}
+.spk.L i{background:var(--coral)}.spk.M i{background:var(--azul)}.spk.LM i{background:linear-gradient(90deg,var(--coral) 50%,var(--azul) 50%)}
+.bar .sec{color:var(--ink3);font-weight:600}
+.bar .sp{flex:1}
+.tmr{font-variant-numeric:tabular-nums;font-weight:700;padding:6px 12px;border-radius:12px;background:rgba(255,255,255,.07);display:flex;gap:8px;align-items:center;border:0}
+.tmr .pace{font-size:12.5px;font-weight:700;padding:2px 8px;border-radius:8px}
+.pace.ok{background:rgba(91,211,164,.18);color:var(--ok)}.pace.late{background:rgba(255,138,154,.18);color:var(--bad)}.pace.idle{background:rgba(255,255,255,.08);color:var(--ink3)}
+.cnt{color:var(--ink3);font-variant-numeric:tabular-nums;font-weight:600}
+.prog{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.06);z-index:20}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--coral),var(--acento));transition:width .5s}
+.navb{position:absolute;bottom:22px;right:28px;display:flex;gap:8px;z-index:21}
+.navb button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);display:grid;place-items:center}
+.navb button:hover{background:rgba(255,255,255,.14)}
+/* diapositivas */
+.slide{position:absolute;inset:64px 0 0 0;padding:30px 80px 64px;display:flex;flex-direction:column;justify-content:center;gap:28px;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}
+.slide.on{opacity:1;visibility:visible}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.2,.8,.2,1),transform .7s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--d,0)*1s)}
+.slide.on .rv{opacity:1;transform:none}
+.kick{font-size:15px;font-weight:700;color:var(--coral);letter-spacing:.02em}
+h1,h2,h3{font-family:var(--ft);margin:0;text-wrap:balance}
+h2.t{font-size:50px;line-height:1.06;max-width:1200px}
+.lead{font-size:22px;line-height:1.5;color:var(--ink2);max-width:980px;margin:0}
+.row{display:flex;gap:24px;align-items:center}
+.grid{display:grid;gap:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:26px;display:flex;flex-direction:column;gap:10px}
+.card h3{font-size:24px}
+.card p{margin:0;color:var(--ink2);font-size:18px;line-height:1.5}
+.ic{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;flex-shrink:0}
+.ic.c{background:rgba(255,123,137,.16);color:var(--coral)}.ic.a{background:rgba(199,125,186,.16);color:var(--acento)}.ic.b{background:rgba(117,142,183,.2);color:#A9BCE0}.ic.t{background:rgba(165,202,210,.16);color:var(--turq)}.ic.o{background:rgba(91,211,164,.15);color:var(--ok)}.ic.w{background:rgba(242,196,107,.15);color:var(--warn)}
+/* portada */
+.cover{justify-content:center;gap:30px}
+.cover h1{font-size:108px;line-height:1;letter-spacing:-.02em;background:linear-gradient(90deg,var(--coral),var(--acento) 55%,#B6A6DA);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo-big path{stroke-dasharray:180;stroke-dashoffset:180}
+.slide.on .logo-big path{animation:draw 1.6s .3s cubic-bezier(.6,0,.2,1) forwards}
+.slide.on .logo-big circle{animation:pop .6s 1.5s backwards cubic-bezier(.2,1.6,.4,1)}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{from{transform:scale(0);transform-origin:center;transform-box:fill-box}}
+.team{display:flex;gap:18px;flex-wrap:wrap}
+.person{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.06);padding:10px 18px 10px 10px;border-radius:30px;font-size:18px}
+.person i{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;color:#fff}
+.meta{color:var(--ink3);font-size:17px;line-height:1.7}
+/* actores */
+.orbit{position:relative;height:560px;flex:1}
+.hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:220px;height:220px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#3A2C52,#221A31);border:1px solid var(--line);display:grid;place-items:center;text-align:center;box-shadow:0 0 0 18px rgba(199,125,186,.06),0 0 0 40px rgba(199,125,186,.04)}
+.hub b{font-family:var(--ft);font-size:22px;display:block;margin-top:6px}
+.actor{position:absolute;width:360px}
+.lines{position:absolute;inset:0}
+.lines path{stroke:var(--line);stroke-width:2.5;fill:none;stroke-dasharray:8 10;animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-36}}
+.pulse{fill:var(--coral)}
+/* alcance */
+.mods{grid-template-columns:repeat(3,1fr)}
+.mod{flex-direction:row;align-items:flex-start;gap:16px;padding:20px 22px}
+.mod h3{font-size:19.5px}
+.mod p{font-size:15px}
+.mod .ck{width:30px;height:30px;border-radius:50%;background:var(--ok);color:#1B1524;display:grid;place-items:center;flex-shrink:0;transform:scale(0);transition:transform .5s cubic-bezier(.2,1.6,.4,1);transition-delay:calc(var(--d,0)*1s + .35s)}
+.slide.on .mod .ck{transform:scale(1)}
+.tag{display:inline-block;font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:9px;background:rgba(255,255,255,.08);color:var(--ink2);margin:6px 6px 0 0}
+/* arquitectura */
+.ia{display:grid;grid-template-columns:240px 1fr;gap:28px;flex:1}
+.flowcol{display:flex;flex-direction:column;gap:12px}
+.node{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-weight:600;font-size:16px;display:flex;align-items:center;gap:10px}
+.node small{display:block;font-weight:500;color:var(--ink3);font-size:13px}
+.arrow{align-self:center;color:var(--ink3)}
+.roles{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;align-items:start}
+.rol{border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:9px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02))}
+.rol h3{font-size:19px;display:flex;align-items:center;gap:10px}
+.tabx{border-radius:12px;padding:9px 12px;background:rgba(255,255,255,.06);font-size:14.5px;font-weight:600}
+.tabx span{display:block;font-weight:400;color:var(--ink3);font-size:12.5px;margin-top:2px}
+/* estilos */
+.sw{border-radius:18px;height:150px;padding:14px;display:flex;flex-direction:column;justify-content:flex-end;font-weight:700;font-size:15px}
+.sw span{font-family:ui-monospace,Menlo,monospace;font-weight:500;font-size:13px;opacity:.85}
+.uiw{background:#F7F6FB;color:#2E2640;border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:16px}
+.ub{height:48px;border-radius:14px;border:0;padding:0 18px;font-weight:700;color:#fff;font-size:15px}
+.chipx{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:14px;font-size:13px;font-weight:700}
+.chipx::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.inpx{border:1.5px solid #E4E0EC;border-radius:14px;height:50px;padding:0 14px;display:flex;align-items:center;background:#fff;font-size:15px;color:#6E6880}
+/* demos */
+.demo{display:grid;grid-template-columns:360px 1fr;gap:64px;align-items:center}
+.phone{width:330px;height:696px;border-radius:48px;background:#0E0A14;padding:11px;box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 0 2px #3A3148 inset;position:relative;justify-self:center}
+.phone::after{content:"";position:absolute;top:4px;left:50%;transform:translateX(-50%);width:70px;height:4px;border-radius:3px;background:#3A3148;z-index:2}
+.screen{width:308px;height:674px;border-radius:38px;overflow:hidden;background:#F7F6FB;position:relative}
+.screen iframe{width:390px;height:853px;border:0;transform:scale(.79);transform-origin:0 0;position:absolute;left:0;top:0}
+.laptop{justify-self:center;display:flex;flex-direction:column;align-items:center}
+.lscreen{width:960px;height:576px;border-radius:18px 18px 0 0;background:#0E0A14;padding:12px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.lscreen>div{width:936px;height:552px;overflow:hidden;border-radius:8px;position:relative;background:#F7F6FB}
+.lscreen iframe{width:1366px;height:806px;border:0;transform:scale(.6852);transform-origin:0 0;position:absolute;left:0;top:0}
+.lbase{width:1060px;height:22px;background:linear-gradient(180deg,#3A3148,#231C30);border-radius:0 0 18px 18px}
+.caps{display:flex;flex-direction:column;gap:12px;max-height:600px;overflow:hidden}
+.cap{display:flex;gap:14px;align-items:flex-start;font-size:20px;line-height:1.4;color:var(--ink3);animation:capin .5s cubic-bezier(.2,.8,.2,1)}
+.cap .n{width:34px;height:34px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;font-weight:800;font-size:15px;background:rgba(255,255,255,.08);color:var(--ink2)}
+.cap.now{color:var(--ink);font-weight:600}
+.cap.now .n{background:var(--coral);color:#fff;box-shadow:0 0 0 6px rgba(255,123,137,.18)}
+.cap.done .n{background:rgba(91,211,164,.2);color:var(--ok)}
+@keyframes capin{from{opacity:0;transform:translateX(-14px)}}
+.wait{color:var(--ink3);font-size:18px;display:flex;align-items:center;gap:12px}
+.dot3 i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ink3);margin-right:4px;animation:b 1s infinite}
+.dot3 i:nth-child(2){animation-delay:.15s}.dot3 i:nth-child(3){animation-delay:.3s}
+@keyframes b{50%{transform:translateY(-6px);opacity:.4}}
+.replay{align-self:flex-start;height:46px;border-radius:23px;border:1px solid var(--line);background:rgba(255,255,255,.06);padding:0 18px;font-weight:700;display:inline-flex;gap:8px;align-items:center}
+.replay.hl{background:var(--coral);border-color:var(--coral);color:#fff;animation:glow 1.6s infinite}
+@keyframes glow{50%{box-shadow:0 0 0 10px rgba(255,123,137,.15)}}
+.admin-demo{display:flex;flex-direction:column;gap:20px;flex:1}
+.admin-demo .caps{flex-direction:row;flex-wrap:wrap;gap:10px 18px;max-height:none}
+.admin-demo .cap{font-size:16px}
+.admin-demo .cap .n{width:28px;height:28px;font-size:13px}
+/* heurísticas */
+.heur{grid-template-columns:repeat(5,1fr);gap:16px}
+.h{padding:18px;gap:8px;border-radius:20px}
+.h .nn{font-family:var(--ft);font-weight:800;font-size:15px;color:var(--coral)}
+.h h3{font-size:17px;line-height:1.25}
+.h p{font-size:14px}
+/* validación */
+.metric{flex-direction:row;align-items:center;gap:18px}
+.metric b{font-family:var(--ft);font-size:38px;color:var(--coral);white-space:nowrap}
+.heartw{display:flex;gap:10px}
+.hl{flex:1;border-radius:16px;padding:14px;text-align:center;background:rgba(255,255,255,.06)}
+.hl b{display:block;font-family:var(--ft);font-size:30px}
+/* cierre */
+.val{grid-template-columns:repeat(5,1fr)}
+.url{font-family:ui-monospace,Menlo,monospace;font-size:20px;background:rgba(255,255,255,.07);padding:12px 18px;border-radius:14px;user-select:all}
+/* notas */
+#notes{position:absolute;left:24px;right:24px;bottom:24px;z-index:30;background:rgba(15,11,21,.94);border:1px solid var(--line);border-radius:20px;padding:20px 26px;font-size:20px;line-height:1.55;display:none;max-height:300px;overflow-y:auto}
+#notes.show{display:block}
+#notes b{color:var(--coral)}
+#help{position:absolute;inset:0;z-index:40;background:rgba(15,11,21,.85);display:none;place-items:center}
+#help.show{display:grid}
+#help .card{width:640px}
+kbd{font-family:ui-monospace,Menlo,monospace;background:rgba(255,255,255,.1);border-radius:6px;padding:2px 8px;font-size:15px}
+/* vista presentador */
+body.pres #wrap{display:none}
+#pv{display:none;position:fixed;inset:0;padding:24px;gap:20px;grid-template-columns:1.25fr 1fr;grid-template-rows:auto 1fr auto;background:#120E19}
+body.pres #pv{display:grid}
+#pv .ptop{grid-column:1/3;display:flex;align-items:center;gap:16px;font-size:18px}
+#pv .big{font-size:56px;font-weight:800;font-family:var(--ft);font-variant-numeric:tabular-nums}
+#pv .ntext{font-size:26px;line-height:1.55;overflow-y:auto;background:var(--card);border-radius:20px;padding:24px 28px}
+#pv .side{display:flex;flex-direction:column;gap:14px;overflow-y:auto}
+#pv .pbtns{grid-column:1/3;display:flex;gap:12px}
+#pv .pbtns button{flex:1;height:70px;border-radius:18px;border:0;font-size:20px;font-weight:700;background:var(--card)}
+#pv .pbtns .nx{background:linear-gradient(135deg,var(--coral),var(--plum));color:#fff}
+.plist{display:flex;flex-direction:column;gap:6px}
+.pli{display:flex;gap:10px;padding:8px 12px;border-radius:12px;font-size:15px;color:var(--ink3);border:0;background:none;text-align:left}
+.pli.on{background:var(--card);color:var(--ink);font-weight:700}
+#rot{display:none;position:fixed;left:12px;right:12px;bottom:16px;z-index:50;background:rgba(255,123,137,.95);color:#fff;font-weight:700;text-align:center;padding:12px;border-radius:14px;font-size:15px}
+@media (orientation:portrait) and (max-width:760px){body:not(.pres) #rot{display:block}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* ---------- Examen final: piezas nuevas ---------- */
+.bar .live{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;padding:6px 12px;border-radius:14px;background:rgba(255,255,255,.07);color:var(--ink2)}
+.bar .live i{width:8px;height:8px;border-radius:50%;background:var(--ink3)}
+.bar .live.on i{background:var(--ok);box-shadow:0 0 0 0 rgba(91,211,164,.6);animation:lv 1.8s infinite}
+@keyframes lv{70%{box-shadow:0 0 0 9px rgba(91,211,164,0)}}
+.sm{font-size:15px;color:var(--ink3)}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px 22px;display:flex;flex-direction:column;gap:4px}
+.kpi b{font-family:var(--ft);font-size:52px;line-height:1;letter-spacing:-.02em}
+.kpi span{color:var(--ink2);font-size:16px;line-height:1.35}
+.kpi small{color:var(--ink3);font-size:13.5px}
+.c-coral{color:var(--coral)}.c-acento{color:var(--acento)}.c-ok{color:var(--ok)}.c-warn{color:var(--warn)}.c-azul{color:#A9BCE0}.c-turq{color:var(--turq)}.c-bad{color:var(--bad)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+/* timeline */
+.tl3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;position:relative}
+.tl3 .card{position:relative}
+.tl3 .st{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+.tl3 .now{border-color:var(--coral);box-shadow:0 0 0 4px rgba(255,123,137,.12)}
+.tl3 ul,.lst{margin:0;padding-left:20px;color:var(--ink2);font-size:16.5px;line-height:1.55}
+.fixes{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.fix{padding:16px 18px;gap:6px;border-radius:18px}
+.fix h3{font-size:17px;line-height:1.25}.fix p{font-size:14.5px}
+/* antes vs ahora */
+.ba{display:grid;grid-template-columns:auto auto 1fr;gap:34px;align-items:center}
+.shot{display:flex;flex-direction:column;align-items:center;gap:12px}
+.shot .lab{font-size:14px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:5px 12px;border-radius:10px}
+.shot.a .lab{background:rgba(255,255,255,.08);color:var(--ink3)}
+.shot.n .lab{background:rgba(91,211,164,.16);color:var(--ok)}
+.ph{width:262px;height:585px;border-radius:40px;background:#0E0A14;padding:9px;box-shadow:0 24px 60px rgba(0,0,0,.5),0 0 0 2px #3A3148 inset}
+.ph img{width:244px;height:567px;border-radius:32px;object-fit:cover;object-position:top;display:block}
+.shot.a .ph{filter:saturate(.55) brightness(.85)}
+.ph.sm2{width:226px;height:502px;border-radius:34px;padding:8px}.ph.sm2 img{width:210px;height:486px;border-radius:27px}
+.arrowx{color:var(--coral);display:grid;place-items:center}
+.why{display:flex;flex-direction:column;gap:14px}
+.why .card{padding:16px 20px;gap:6px;border-radius:18px}
+.why h4{margin:0;font-size:13px;letter-spacing:.08em;text-transform:uppercase;font-weight:800}
+.why p,.why li{margin:0;font-size:16.5px;line-height:1.5;color:var(--ink2)}
+.why ul{margin:0;padding-left:18px}
+.q{font-style:italic;color:var(--ink)!important}
+/* interfaz real */
+.gal{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;align-items:start}
+.gal figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.gal figcaption b{display:block;font-family:var(--ft);font-size:17px}
+.gal figcaption span{font-size:14px;color:var(--ink3);line-height:1.4;display:block;margin-top:3px}
+/* tablas GSM */
+.gsm{width:100%;border-collapse:separate;border-spacing:0 10px;font-size:19px}
+.gsm th{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);text-align:left;padding:0 12px;font-weight:800}
+.gsm td{background:var(--card);padding:15px 16px;vertical-align:middle;line-height:1.35;color:var(--ink)}
+.gsm th.g{color:#FFB3BC}.gsm th.s{color:#E3B5DA}.gsm th.m{color:#B9CCEE}
+.gsm td:first-child{border-radius:14px 0 0 14px}.gsm td:last-child{border-radius:0 14px 14px 0}
+.dimb{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:14px;font-family:var(--ft);font-weight:800;font-size:24px;color:#1B1524}
+.dimn{font-size:12px;color:var(--ink3);display:block;margin-top:4px;text-align:center}
+.res{display:flex;align-items:center;gap:10px;font-weight:800;font-family:var(--ft);font-size:26px;white-space:nowrap}
+.pill{font-size:12px;font-weight:800;padding:3px 8px;border-radius:8px;font-family:var(--fb)}
+.pill.ok{background:rgba(91,211,164,.18);color:var(--ok)}.pill.no{background:rgba(255,138,154,.18);color:var(--bad)}
+/* instrumento */
+.inst{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.dcol{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.dcol h3{font-size:18px;display:flex;align-items:center;gap:10px}
+.qq{background:rgba(255,255,255,.05);border-radius:12px;padding:10px 11px;font-size:13.6px;line-height:1.4;color:var(--ink2)}
+.qq b{color:var(--ink);font-family:var(--ft)}
+.qq em{display:block;font-style:normal;font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3);margin-bottom:3px}
+.chipsx{display:flex;gap:10px;flex-wrap:wrap}
+.cx{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.07);border-radius:14px;padding:9px 14px;font-size:15px;color:var(--ink2)}
+.cx b{color:var(--ink)}
+/* gráficos */
+svg text{font-family:var(--fb)}
+.gr{transform-box:fill-box;transform-origin:left center;transform:scaleX(0);transition:transform 1s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--d,0)*1s + .3s)}
+.grv{transform-origin:center bottom;transform:scaleY(0)}
+.slide.on .gr{transform:none}
+.fadein{opacity:0;transition:opacity .8s;transition-delay:calc(var(--d,0)*1s + .4s)}
+.slide.on .fadein{opacity:1}
+.donut circle.seg{transition:stroke-dasharray 1.1s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--d,0)*1s + .3s)}
+.leg{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--ink2)}
+.leg span{display:flex;align-items:center;gap:8px}
+.leg i{width:11px;height:11px;border-radius:3px;flex-shrink:0}
+.leg b{color:var(--ink);margin-left:auto;padding-left:10px;font-variant-numeric:tabular-nums}
+.dn{display:flex;flex-direction:column;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px}
+.dn h3{font-size:17px}
+.radar polygon.ar{transform-origin:center;transform-box:view-box;transform:scale(0);transition:transform 1.1s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--d,0)*1s + .4s)}
+.slide.on .radar polygon.ar{transform:none}
+.ins{display:grid;gap:14px}
+.in{display:flex;gap:16px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 20px}
+.in b.big{font-family:var(--ft);font-size:34px;line-height:1;min-width:110px}
+.in h3{font-size:18.5px;margin-bottom:4px}
+.in p{margin:0;color:var(--ink2);font-size:15.5px;line-height:1.5}
+.in .act{display:inline-block;margin-top:7px;font-size:13.5px;font-weight:700;color:var(--ok)}
+.quote{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.quote p{margin:0;font-size:17.5px;line-height:1.45}
+.quote span{font-size:13.5px;color:var(--ink3)}
+.quote .tg{align-self:flex-start;font-size:12px;font-weight:800;padding:3px 9px;border-radius:8px}
+.map{width:100%;border-collapse:separate;border-spacing:0 7px;font-size:15px}
+.map td{background:var(--card);padding:10px 14px;color:var(--ink2)}
+.map td:first-child{border-radius:12px 0 0 12px}.map td:last-child{border-radius:0 12px 12px 0;color:var(--ink)}
+.warnbox{display:flex;gap:12px;align-items:center;background:rgba(242,196,107,.12);border:1px solid rgba(242,196,107,.35);color:#F6D99A;border-radius:16px;padding:12px 16px;font-size:15px}
+/* impresión / PDF */
+body.print{overflow:visible;background:#1B1524}
+body.print #wrap{position:static}
+body.print #stage{position:static;transform:none!important;border-radius:0;height:auto;overflow:visible;background:none}
+body.print .bgfx,body.print .bar,body.print .prog,body.print .navb,body.print #rot,body.print #notes,body.print #help{display:none}
+body.print #slides{display:block}
+body.print .slide{position:relative;inset:auto;width:1600px;height:900px;opacity:1;visibility:visible;padding-top:70px;page-break-after:always;break-after:page;background:radial-gradient(900px 600px at 0 0,rgba(138,80,130,.35),transparent),radial-gradient(800px 600px at 100% 100%,rgba(255,123,137,.18),transparent),var(--bg)}
+body.print .rv{opacity:1;transform:none;transition:none}
+body.print .gr,body.print .fadein,body.print .radar polygon.ar{transform:none;opacity:1;transition:none}
+body.print .pfoot{display:flex}
+.pfoot{display:none;position:absolute;left:80px;right:80px;top:22px;justify-content:space-between;color:var(--ink3);font-size:14px;font-weight:600}
+@page{size:1600px 900px;margin:0}
+body.print .logo-big path{stroke-dashoffset:0;animation:none}
+body.print .cover h1{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#FF8E9B}
+body.print .caps .wait{display:none}
+
+.dimn{font-size:13px}
+.pill{font-size:13px}
+.evg{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.evg figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.evg img{width:100%;height:258px;object-fit:cover;object-position:center top;display:block}
+.evg figcaption{font-size:14px;color:var(--ink2);padding:9px 12px}
+.qrc{display:flex;gap:14px;align-items:center;background:#fff;color:#1B1524;border-radius:18px;padding:12px;text-decoration:none}
+.qrc img{width:118px;height:118px;flex-shrink:0}
+.qrc b{display:block;font-family:var(--ft);font-size:18px;margin-bottom:4px}
+.qrc span{font-size:14px;color:#5A5070;line-height:1.35}
+a.url{color:var(--ink);text-decoration:none}
+a.url:hover,.lnkx:hover{background:rgba(255,255,255,.14)}
+.lnkx{text-decoration:none;color:var(--ink);border:1px solid var(--coral)}
+
+.ph{position:relative}
+.mk{position:absolute;border:3px solid;border-radius:10px;opacity:0;transform:scale(1.25);transition:opacity .5s,transform .5s cubic-bezier(.2,1.4,.4,1);transition-delay:calc(var(--d,0)*1s)}
+.slide.on .mk{opacity:1;transform:none}
+.mk.bad{border-color:#FF3B57;box-shadow:0 0 0 3px rgba(255,59,87,.25),0 0 18px rgba(255,59,87,.45);background:rgba(255,59,87,.08)}
+.mk.good{border-color:#2FD08F;box-shadow:0 0 0 3px rgba(47,208,143,.25),0 0 18px rgba(47,208,143,.45);background:rgba(47,208,143,.06)}
+.mk.dash{border-style:dashed}
+.mk i{position:absolute;left:-13px;top:-13px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:14px;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.mk.bad i{background:#FF3B57}.mk.good i{background:#22B67A}
+.nb{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font-style:normal;font-weight:800;font-size:12.5px;color:#fff;vertical-align:1px;margin-right:4px}
+.nb.bad{background:#FF3B57}.nb.good{background:#22B67A}
+.why p{margin:0 0 4px}
+.c-bad{color:var(--bad)}
+.err{width:100%;border-collapse:separate;border-spacing:0 7px;font-size:18px}
+.err th{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);text-align:left;padding:0 12px;font-weight:800}
+.err td{background:var(--card);padding:11px 14px;color:var(--ink2);vertical-align:middle}
+.err td b{color:var(--ink)}
+.err td:first-child{border-radius:12px 0 0 12px;width:44px}.err td:last-child{border-radius:0 12px 12px 0}
+.err .q2{font-style:italic}
+.imp{font-size:13px;font-weight:800;padding:3px 9px;border-radius:8px}
+.imp.Alta{background:rgba(255,59,87,.18);color:#FF8A9A}.imp.Media{background:rgba(242,196,107,.16);color:var(--warn)}.imp.Baja{background:rgba(165,202,210,.16);color:var(--turq)}
+.pill.mid{background:rgba(242,196,107,.18);color:var(--warn)}
+body.print .mk{opacity:1;transform:none;transition:none}
+/* ---- versión con menos texto ---- */
+.tagb{display:inline-flex;align-items:center;gap:10px;font-size:21px;font-weight:700;padding:12px 20px;border-radius:16px;background:rgba(255,255,255,.07);color:var(--ink);text-decoration:none}
+.tagb.c svg{color:var(--coral)}.tagb.o svg{color:var(--ok)}.tagb.a svg{color:var(--acento)}.tagb.b svg{color:#A9BCE0}
+.kbig{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.kbig>div{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:26px 28px;display:flex;flex-direction:column;gap:6px}
+.kbig b{font-family:var(--ft);font-size:92px;line-height:1;letter-spacing:-.03em}
+.kbig span{font-size:21px;color:var(--ink2)}
+.steps3{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:18px;align-items:center}
+.steps3>div{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:44px 34px;display:flex;flex-direction:column;gap:6px}
+.steps3>div.now{border-color:var(--coral);box-shadow:0 0 0 5px rgba(255,123,137,.14)}
+.steps3 span{font-size:15px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+.steps3 .now span{color:var(--coral)}
+.steps3 b{font-family:var(--ft);font-size:54px}
+.steps3 small{font-size:22px;color:var(--ink2)}
+.steps3>i{color:var(--ink3)}
+.cnt3{display:flex;gap:28px}
+.cnt3 span{display:flex;align-items:baseline;gap:8px;font-size:20px;font-weight:700}
+.cnt3 b{font-family:var(--ft);font-size:64px;line-height:1}
+.errg{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px}
+.eg{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 18px;font-size:21px}
+.eg b{flex:1}
+.eg .nb{width:30px;height:30px;font-size:15px}
+.eg .pill{font-size:14px;padding:5px 10px}
+.eg.ok{border-left:5px solid var(--ok)}.eg.mid{border-left:5px solid var(--warn)}.eg.no{border-left:5px solid var(--bad)}
+.why2{display:flex;flex-direction:column;gap:22px}
+.bq{margin:0;font-family:var(--ft);font-size:32px;line-height:1.2;font-style:italic;color:var(--ink)}
+.fx{display:flex;flex-direction:column;gap:12px}
+.fxr{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center}
+.fxr span{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:700;padding:14px 16px;border-radius:16px}
+.fxr .x{background:rgba(255,59,87,.12);color:#FFB0BB;text-decoration:line-through;text-decoration-color:rgba(255,59,87,.6)}
+.fxr .y{background:rgba(47,208,143,.13);color:#9FF0CB}
+.fxr .nb{width:28px;height:28px;font-size:14px;flex-shrink:0}
+.fxr>i{color:var(--ink3)}
+.heu{display:inline-flex;align-items:center;gap:8px;font-size:16px;color:var(--ink3);font-weight:600}
+.vs{display:flex;align-items:center;gap:26px}
+.vs>div{display:flex;flex-direction:column;gap:4px}
+.vs b{font-family:var(--ft);font-size:78px;line-height:1}
+.vs span{font-size:19px;color:var(--ink2)}
+.vs em{font-style:normal;font-size:26px;color:var(--ink3);font-weight:700}
+.vs.big{flex-direction:column;align-items:flex-start;gap:12px}
+.vs.big b{font-size:120px}
+.qq2{background:rgba(255,255,255,.05);border-radius:12px;padding:12px 13px;font-size:17.5px;font-weight:600;line-height:1.3;color:var(--ink)}
+.qq2 em{font-style:normal;font-size:13px;font-weight:800;color:var(--ink3);margin-right:8px}
+.ins4{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.ins4>div{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:28px;display:flex;flex-direction:column;gap:10px;min-height:330px}
+.ins4 b{font-family:var(--ft);font-size:96px;line-height:1;letter-spacing:-.03em}
+.ins4 h3{font-size:25px;line-height:1.2}
+.ins4 span{font-size:18px;color:var(--ink3);margin-top:auto}
+.quote.big{padding:26px;gap:16px}
+.quote.big p{font-family:var(--ft);font-size:27px;line-height:1.3;font-style:italic}
+.quote.big span{font-size:16px}
+.concl{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;width:100%}
+.concl>div{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:8px}
+.concl b{font-family:var(--ft);font-size:38px}
+.concl small{font-size:20px;color:var(--ink2)}
+.gal figcaption b{font-size:20px}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <div class="bgfx"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
+  <div class="bar"><span class="brand"><span id="lgs"></span>AyniRelief</span><span class="sec" id="sec"></span><span class="sp"></span><span class="live" id="live"></span><span class="cnt" id="cnt"></span></div>
+  <div id="slides"></div>
+  <div class="prog"><i id="pg"></i></div>
+  <div class="navb"><button id="bp" aria-label="Diapositiva anterior"></button><button id="bn" aria-label="Diapositiva siguiente"></button><button id="bh" aria-label="Atajos de teclado">?</button></div>
+  <div id="notes" aria-live="polite"></div>
+  <div id="help"><div class="card"><h3>Atajos para exponer</h3><p><kbd>→</kbd> o <kbd>Espacio</kbd> siguiente · <kbd>←</kbd> anterior</p><p><kbd>N</kbd> mostrar u ocultar el guion · <kbd>R</kbd> repetir la demo · <kbd>F</kbd> pantalla completa</p><p>Los gráficos leen las respuestas del formulario en vivo cuando hay internet; sin conexión usan la última copia guardada.</p><button class="replay" id="hclose">Cerrar</button></div></div>
+</div></div>
+<div id="rot">Gira tu celular para ver la presentación más grande</div>
+<script>
+{
+const APPSRC='/';
+const IC={
+heart:'<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.8C19.5 15.4 12 20 12 20z"/>',
+truck:'<path d="M2 6h12v10H2zM14 9h4l3 3.5V16h-7"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/>',
+store:'<path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9h16M9.5 20v-6h5v6"/>',
+shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+qr:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.5v2.5H14zM18.5 14H20M14 18.5V20M18 18h2v2h-2z"/>',
+box:'<path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/>',
+coin:'<circle cx="12" cy="12" r="9"/><path d="M14.8 9.4C14.3 8.5 13.3 8 12 8c-1.6 0-2.8.8-2.8 2s1.2 1.7 2.8 2 2.8.8 2.8 2-1.2 2-2.8 2c-1.3 0-2.3-.5-2.8-1.4M12 6.3V8M12 16v1.7"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>',
+bell:'<path d="M6 9a6 6 0 0 1 12 0c0 6.5 3 8 3 8H3s3-1.5 3-8M10 20a2 2 0 0 0 4 0"/>',
+map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/>',
+chart:'<path d="M4 20V11M10 20V4M16 20v-7M22 20H2"/>',
+alert:'<path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.2h.01"/>',
+msg:'<path d="M4 5h16v11H9l-5 4z"/>',
+check:'<path d="M5 12.5l4.5 4.5L19 7"/>',
+nav:'<path d="M3 11 21 3l-8 18-2-8z"/>',
+help:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.4M12 17h.01"/>',
+refresh:'<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>',
+back:'<path d="M15 5l-7 7 7 7"/>',chev:'<path d="M9 5l7 7-7 7"/>',
+eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+star:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
+doc:'<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>',
+lock:'<rect x="5.5" y="10.5" width="13" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+undo:'<path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>',
+list:'<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
+star2:'<path d="M12 3v18M3 12h18"/>'};
+const ic=(n,s=26,w=2)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||''}</svg>`;
+const LOGO=(s,cls='')=>`<svg class="${cls}" width="${s}" height="${s}" viewBox="0 0 100 100" fill="none" aria-label="Logo AyniRelief"><circle cx="27" cy="19" r="9" fill="#FF7B89"/><circle cx="73" cy="19" r="9" fill="#C77DBA"/><path d="M50 90C30 76 12 60 12 44c0-10 7-16 15-16 9 0 16 7 23 17" stroke="#FF7B89" stroke-width="9" stroke-linecap="round"/><path d="M50 90c20-14 38-30 38-46 0-10-7-16-15-16-9 0-16 7-23 17" stroke="#C77DBA" stroke-width="9" stroke-linecap="round"/></svg>`;
+
+const SNAP=[["28/11/2026", "Acepto participar", "Leyna", "A. Ch.", "18 a 24", "José Luis Bustamante y Rivero", "Estudiante", "Intermedia", "Sí, productos y dinero", "No", "Celular", 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 4, 5, 5, 5, 5, "El seguimiento a tiempo real, pues me garantiza que mis donaciones llegarán a su destino.", "Todo fue muy claro gracias al tutorial brindado.", "Estoy satisfecha.", "Sí, con mis iniciales", "2 a 3 minutos", "No necesitó ayuda", "Registrar donación de productos, Seguir la donación en vivo, Completar la recolección hasta la entrega, Saltar o terminar el tutorial", ""], ["28/11/2026", "Acepto participar", "Leyna", "KNCM", "18 a 24", "Paucarpata", "Estudiante", "Avanzada", "Sí, productos y dinero", "No", "Celular", 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, "Me gusto mucho la accesibilidad, era facilnde entender y el diseño sin duda tambien.", "En realidad la parte de crear una cuenta nueva y la colocacion de datos me demoro un poco pero en general bien.", "Por el momento no tengo ninguna sugerencia", "Sí, con mis iniciales", "1 a 2 minutos", "No necesitó ayuda", "Registrar donación de productos, Seguir la donación en vivo, Aceptar una solicitud como voluntario, Completar la recolección hasta la entrega, Saltar o terminar el tutorial", ""], ["29/11/2026", "Acepto participar", "Leyna", "", "18 a 24", "Otro distrito o provincia", "Estudiante", "Intermedia", "Sí, dinero", "No", "Celular", 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, "Todo fue muy bueno ", "No me confundi mucho ", "Agregaria mas cosas ", "Sí, de forma anónima", "Más de 3 minutos", "Necesitó ayuda una vez", "Completar la recolección hasta la entrega", ""], ["29/11/2026", "Acepto participar", "Leyna", "Kiara Cutipa", "18 a 24", "Paucarpata", "Estudiante", "Avanzada", "Sí, productos y dinero", "No", "Celular", 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, "Me gustó que la aplicación sea fácil de entender y que permita realizar donaciones y coordinar entregas de manera sencilla.", "Nada, todo fue fácil de entender y realizar.", "Por el momento, no cambiaría nada, ya que la aplicación me pareció clara, práctica y fácil de utilizar. Considero que cumple bien con su propósito.", "Sí, con mis iniciales", "1 a 2 minutos", "No necesitó ayuda", "Registrar donación de productos, Seguir la donación en vivo, Aceptar una solicitud como voluntario, Completar la recolección hasta la entrega, Saltar o terminar el tutorial", ""], ["29/11/2026", "Acepto participar", "Leyna", "Gina Cardenas ", "35 a 44", "Otro distrito o provincia", "Trabajador/a dependiente", "Intermedia", "Sí, productos", "No", "Celular", 4, 4, 5, 5, 3, 5, 5, 5, 5, 5, 3, 5, 5, 5, 5, "Me facilito  la donación ya que hay voluntarios que recogen lo donado", "Nada", "El tamaño de las letras ", "Sí, con mis iniciales", "2 a 3 minutos", "No necesitó ayuda", "Registrar donación de productos, Seguir la donación en vivo, Aceptar una solicitud como voluntario, Completar la recolección hasta la entrega", ""], ["29/11/2026", "Acepto participar", "Leyna", "R. E. L. G.", "18 a 24", "Otro distrito o provincia", "Estudiante", "Intermedia", "Nunca he donado", "No", "Tablet", 4, 3, 5, 4, 4, 5, 5, 5, 5, 5, 5, 5, 3, 3, 4, "Que muestren que campañas están haciendo para poder participar y las notificaciones de seguimiento.", "La verdad es que todo es comprensible e interesante.", "Un espacio para poder comunicarme si esta fallando algún paso u otro.", "Sí, de forma anónima", "1 a 2 minutos", "No necesitó ayuda", "Registrar donación de productos, Seguir la donación en vivo, Saltar o terminar el tutorial", ""], ["29/11/2026", "Acepto participar", "Leyna", "EHA", "35 a 44", "Otro distrito o provincia", "Trabajador/a independiente", "Avanzada", "Sí, productos y dinero", "Sí, auto o camioneta", "Celular", 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, "Muy versatil", "Nada", "Nada", "Sí, con mis iniciales", "Menos de 1 minuto", "No necesitó ayuda", "Registrar donación de productos, Seguir la donación en vivo, Aceptar una solicitud como voluntario, Completar la recolección hasta la entrega, Saltar o terminar el tutorial", "No"], ["29/11/2026", "Acepto participar", "Leyna", "Narky", "45 a 59", "Otro distrito o provincia", "Trabajador/a dependiente", "Básica", "Nunca he donado", "No", "Laptop o computadora", 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, "Nada", "Nada", "Nada", "Sí, con mis iniciales", "Más de 3 minutos", "No necesitó ayuda", "Registrar donación de productos", ""], ["29/11/2026", "Acepto participar", "Leyna", "M.C.", "45 a 59", "Otro distrito o provincia", "Trabajador/a dependiente", "Básica", "Nunca he donado", "No", "Celular", 1, 1, 2, 1, 2, 1, 1, 1, 1, 1, 2, 1, 2, 2, 1, "La iniciativa, la interactividad y los colores.", "Al inicio, pensé que los botones siguientes era para presionar luego me di cuenta que era parte del tutorial", "Que agreguen opción de plin o transferencia. ", "No", "Más de 3 minutos", "No necesitó ayuda", "Registrar donación de productos, Saltar o terminar el tutorial", ""], ["29/11/2026", "Acepto participar", "Leyna", "NLL", "35 a 44", "Jacobo Hunter", "Trabajador/a independiente", "Intermedia", "Sí, productos", "No", "Celular", 5, 5, 5, 5, 5, 4, 4, 5, 5, 5, 4, 5, 5, 5, 5, "Seguimiento del proceso", "Nada", "Aumentar imágenes ", "Sí, con mis iniciales", "2 a 3 minutos", "No necesitó ayuda", "Registrar donación de productos, Seguir la donación en vivo, Aceptar una solicitud como voluntario, Completar la recolección hasta la entrega, Saltar o terminar el tutorial", ""], ["29/11/2026", "Acepto participar", "Miguel", "L.C.", "18 a 24", "Paucarpata", "Estudiante", "Intermedia", "Sí, productos y dinero", "Sí, auto o camioneta", "Celular", 4, 4, 5, 5, 4, 4, 4, 5, 5, 4, 5, 4, 4, 5, 5, "La accesibilidad de la app y el tutorial que facilita la comprensión de este mismo.", "Entender un poco las gráficas del administrador.", "Hacer las gráficas del administrador un poco más entendible para el usuario.", "Sí, con mis iniciales", "1 a 2 minutos", "Necesitó ayuda una vez", "Seguir la donación en vivo, Aceptar una solicitud como voluntario", "No sabía cómo ingresar al administrador "], ["2/12/2026", "Acepto participar", "Miguel", "C.T.", "18 a 24", "Jacobo Hunter", "Estudiante", "Intermedia", "Nunca he donado", "No", "Celular", 4, 3, 4, 5, 4, 5, 2, 3, 4, 4, 2, 5, 3, 3, 4, "los colores y tener un tutorial al empezar la aplicacion aunq seria bueno que sean menos pasos porque es tedioso tener tantos pasos", "no entendi muy bien lo de las donaciones monetarias", "animaciones o imagenes que ayuden a las donaciones de dinero", "Sí, con mis iniciales", "2 a 3 minutos", "Necesitó ayuda una vez", "Seguir la donación en vivo, Aceptar una solicitud como voluntario, Completar la recolección hasta la entrega, Saltar o terminar el tutorial", ""], ["2/12/2026", "Acepto participar", "Miguel", "O. C.", "18 a 24", "Socabaya", "Estudiante", "Avanzada", "Sí, productos", "Sí, auto o camioneta", "Celular", 4, 2, 2, 5, 2, 5, 3, 5, 5, 4, 4, 4, 2, 3, 3, "el mapa guiado y con animaciones", "realizar la entrega y marcar los checklist", "agregaria un modo noche a la aplicacion", "Sí, con mis iniciales", "1 a 2 minutos", "No necesitó ayuda", "Registrar donación de productos, Seguir la donación en vivo, Aceptar una solicitud como voluntario, Completar la recolección hasta la entrega, Saltar o terminar el tutorial", "no sabia como repetir el tutorial"], ["2/12/2026", "Acepto participar", "Miguel", "E. R.", "25 a 34", "Alto Selva Alegre", "Trabajador/a dependiente", "Básica", "Nunca he donado", "No", "Celular", 4, 3, 5, 5, 2, 2, 2, 3, 5, 3, 4, 4, 2, 3, 3, "Las animaciones ", "Donar y hacia donde ", "Me gustaría ver más dibujos o imágenes para poder saber q se lleva.y a donde lo llevamos mas diseño!", "Sí, con mis iniciales", "2 a 3 minutos", "Necesitó ayuda varias veces", "Registrar donación de productos, Seguir la donación en vivo, Aceptar una solicitud como voluntario, Completar la recolección hasta la entrega", "Refiere que debería haber más información y un botón para cambiar el tamaño de letra a más grande "], ["2/12/2026", "Acepto participar", "Miguel", "JORGE RODRIGUEZ", "45 a 59", "Miraflores", "Comandante del ejército del peru", "Básica", "Sí, dinero", "Sí, auto o camioneta", "Celular", 2, 3, 2, 4, 2, 2, 3, 3, 5, 3, 2, 3, 3, 2, 2, "El mapa ", "Muchos palabras debe haber más zonas para apoyar por distrito o region", "Notificaciones más visibles ", "Sí, con mis iniciales", "Más de 3 minutos", "Necesitó ayuda varias veces", "Registrar donación de productos, Seguir la donación en vivo, Aceptar una solicitud como voluntario, Completar la recolección hasta la entrega, Saltar o terminar el tutorial", ""], ["2/12/2026", "Acepto participar", "Miguel Cutipa", "", "18 a 24", "Alto Selva Alegre", "Trabajador/a dependiente", "Avanzada", "Sí, productos y dinero", "No", "Celular", 5, 5, 1, 3, 4, 4, 5, 5, 4, 5, 5, 5, 5, 5, 5, "Todo", "Todo fue fácil ", "El diseño ", "No", "1 a 2 minutos", "No necesitó ayuda", "Registrar donación de productos, Aceptar una solicitud como voluntario", ""]];
+const SNAP_DATE="2 dic 2026, 19:30";
+
+
+/* ================= AyniRelief · Examen final ================= */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const SHEET='1nwMD9uNqxlhA5uQlraC6nv7a72mn9fWC1UNRMHRxuKs';
+const APPURL='https://aynirelief.vercel.app';
+const FORM='https://docs.google.com/forms/d/e/1FAIpQLScgJidLtKwTirKSXk1tlN4ij6vQaVjOr3VqWNMN4QyIoED6CQ/viewform';
+const SHEETURL='https://docs.google.com/spreadsheets/d/1nwMD9uNqxlhA5uQlraC6nv7a72mn9fWC1UNRMHRxuKs/edit?usp=sharing';
+const FIGMA='https://www.figma.com/design/15wWILHQeI9mHpLHQWiAQN';
+const PRINT=/print/.test(location.search+location.hash);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pc=x=>Math.round(x*100)+'%';
+const f1=x=>(Math.round(x*100)/100).toFixed(2).replace(/0$/,'');
+const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:0;
+const agree=a=>a.length?a.filter(x=>x>=4).length/a.length:0;
+
+const DIMS=[['H','Felicidad','Happiness','#FF7B89'],['E','Compromiso','Engagement','#C77DBA'],['A','Adopción','Adoption','#A9BCE0'],['R','Retención','Retention','#A5CAD2'],['T','Éxito en la tarea','Task Success','#5BD3A4']];
+const IF=['Donación','Recolección','General'];
+const Q=[
+ 'Me sentí satisfecho/a con la experiencia de registrar una donación de productos.',
+ 'Como voluntario/a, me sentí cómodo/a y seguro/a al aceptar y completar una recolección.',
+ 'El diseño de AyniRelief (colores, textos y botones) me pareció claro y agradable.',
+ 'Me resultó útil el seguimiento en vivo de la donación y lo revisaría hasta que llegue al punto de acopio.',
+ 'Las solicitudes cercanas con tiempo límite me motivan a responder rápido.',
+ 'Los avisos y notificaciones de la app me mantienen informado/a de lo que pasa.',
+ 'Entendí cómo donar productos desde el primer uso, sin que nadie me explicara.',
+ 'Entendí los 4 pasos de la recolección (ir al domicilio, recoger, llevar y entregar) al primer intento.',
+ 'El tutorial guiado al iniciar sesión me ayudó a saber qué hace cada botón.',
+ 'Usaría AyniRelief para donar en la próxima emergencia en Arequipa.',
+ 'Si tuviera vehículo, volvería a participar como voluntario/a usando AyniRelief.',
+ 'Recomendaría AyniRelief a mis familiares o amigos.',
+ 'Completé el registro de la donación sin errores y en poco tiempo.',
+ 'Completé la recolección hasta la entrega sin quedarme atascado/a.',
+ 'Cuando me equivoqué, los mensajes de la app me indicaron claramente cómo corregirlo.'];
+const QS=['Satisfacción al donar','Comodidad como voluntario','Diseño claro y agradable','Utilidad del seguimiento en vivo','Motivación por tiempo límite','Avisos y notificaciones','Entendí cómo donar sin ayuda','Entendí los 4 pasos','El tutorial me ayudó','Usaría en la próxima emergencia','Volvería como voluntario','Recomendaría la app','Registré sin errores y rápido','Completé la recolección','Mensajes de error claros'];
+
+/* ---------- Datos ---------- */
+function norm(rows){
+  return rows.filter(r=>String(r[1]||'').startsWith('Acepto')).map(r=>({
+    ent:String(r[2]||'').trim().split(' ')[0],ini:String(r[3]||'').trim(),edad:String(r[4]||''),dist:String(r[5]||''),ocu:String(r[6]||''),
+    com:String(r[7]||'').split(':')[0].trim(),don:String(r[8]||''),veh:String(r[9]||''),disp:String(r[10]||''),
+    L:r.slice(11,26).map(x=>Number(x)),gusto:String(r[26]||'').trim(),conf:String(r[27]||'').trim(),mejora:String(r[28]||'').trim(),
+    cita:String(r[29]||''),tiempo:String(r[30]||''),ayuda:String(r[31]||''),tareas:String(r[32]||''),mom:String(r[33]||'').trim()
+  })).filter(p=>p.L.length===15&&p.L.every(x=>x>=1&&x<=5));
+}
+function stats(P){
+  const n=P.length,all=P.flatMap(p=>p.L);
+  const q=Q.map((_,i)=>{const v=P.map(p=>p.L[i]);return{m:mean(v),a:agree(v),dist:[1,2,3,4,5].map(k=>v.filter(x=>x===k).length)}});
+  const dim=DIMS.map((_,d)=>{const v=P.flatMap(p=>p.L.slice(d*3,d*3+3));return{m:mean(v),a:agree(v)}});
+  const iface=IF.map((_,k)=>{const v=P.flatMap(p=>p.L.filter((_,i)=>i%3===k));return{m:mean(v),a:agree(v),dims:DIMS.map((_,d)=>mean(P.map(p=>p.L[d*3+k])))}});
+  const cnt=(key,order)=>{const m={};P.forEach(p=>{m[p[key]]=(m[p[key]]||0)+1});const ks=order?order.filter(k=>m[k]):Object.keys(m).sort((a,b)=>m[b]-m[a]);return ks.map(k=>[k,m[k]])};
+  const seg=(key,order)=>cnt(key,order).map(([k,c])=>{const g=P.filter(p=>p[key]===k);return{k,c,m:mean(g.flatMap(p=>p.L)),dims:DIMS.map((_,d)=>mean(g.flatMap(p=>p.L.slice(d*3,d*3+3))))}});
+  const rapid=P.filter(p=>/Menos de 1|1 a 2/.test(p.tiempo)).length/(n||1);
+  const sinAyuda=P.filter(p=>/^No necesit/.test(p.ayuda)).length/(n||1);
+  const gsm=[
+    [{d:0,v:q[0].a,meta:.8},{d:1,v:q[3].a,meta:.7},{d:2,v:q[6].a,meta:.8},{d:3,v:q[9].a,meta:.75},{d:4,v:rapid,meta:.8}],
+    [{d:0,v:q[1].a,meta:.8},{d:1,v:q[4].a,meta:.7},{d:2,v:q[7].a,meta:.8},{d:3,v:q[10].a,meta:.7},{d:4,v:sinAyuda,meta:.85}]];
+  const flat=P.filter(p=>new Set(p.L).size===1);const rest=P.filter(p=>new Set(p.L).size>1);
+  const tareas={};P.forEach(p=>p.tareas.split(',').map(s=>s.trim()).filter(Boolean).forEach(t=>tareas[t]=(tareas[t]||0)+1));
+  return{n,P,m:mean(all),a:agree(all),q,dim,iface,gsm,rapid,sinAyuda,flat,restM:mean(rest.flatMap(p=>p.L)),tareas,
+    ok:gsm.flat().filter(g=>g.v>=g.meta).length,
+    edad:seg('edad',['18 a 24','25 a 34','35 a 44','45 a 59','60 a más','60 o más']),
+    com:seg('com',['Básica','Intermedia','Avanzada']),
+    tiempo:seg('tiempo',['Menos de 1 minuto','1 a 2 minutos','2 a 3 minutos','Más de 3 minutos']),
+    ayuda:seg('ayuda',['No necesitó ayuda','Necesitó ayuda una vez','Necesitó ayuda varias veces']),
+    donS:seg('don'),disp:cnt('disp'),ent:cnt('ent'),donC:cnt('don'),
+    rec5:q[11].dist[4]/(n||1)};
+}
+
+/* ---------- Gráficos SVG ---------- */
+const big=(svg,k)=>svg.replace(/<svg([^>]*?) width="(\d+)" height="(\d+)"/,(_,a,w,h)=>`<svg${a} width="${Math.round(w*k)}" height="${Math.round(h*k)}"`);
+const COL=['#FF7B89','#C77DBA','#A9BCE0','#A5CAD2','#5BD3A4','#F2C46B','#8E80B8'];
+function donut(items,size=150){
+  const tot=items.reduce((s,x)=>s+x[1],0)||1,r=size/2-14,C=2*Math.PI*r;let off=0;
+  const segs=items.map(([k,v],i)=>{const len=v/tot*C;const s=`<circle class="seg" r="${r}" cx="${size/2}" cy="${size/2}" fill="none" stroke="${COL[i%COL.length]}" stroke-width="24" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 ${size/2} ${size/2})"/>`;off+=len;return s}).join('');
+  return `<div class="row" style="gap:16px;align-items:center"><svg class="donut fadein" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img">${segs}<text x="50%" y="50%" text-anchor="middle" dy=".35em" fill="#F6F1FA" font-size="26" font-weight="800">${tot}</text></svg>
+   <div class="leg" style="flex:1">${items.map(([k,v],i)=>`<span><i style="background:${COL[i%COL.length]}"></i>${esc(k)}<b>${Math.round(v/tot*100)}%</b></span>`).join('')}</div></div>`;
+}
+function heartBars(S){
+  const W=760,rh=74,H=DIMS.length*rh+40,x0=230,bw=W-x0-110;
+  let g=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Porcentaje de acuerdo por dimensión HEART">`;
+  const mx=x0+bw*.7;
+  DIMS.forEach(([c,es,en,col],i)=>{const y=10+i*rh,d=S.dim[i];
+    g+=`<text x="0" y="${y+24}" fill="#F6F1FA" font-size="19" font-weight="700">${c} · ${es}</text><text x="0" y="${y+46}" fill="#9286A8" font-size="14">${en} · prom. ${f1(d.m)} / 5</text>
+    <rect x="${x0}" y="${y+8}" width="${bw}" height="40" rx="10" fill="rgba(255,255,255,.06)"/>
+    <rect class="gr" style="--d:${.1*i}" x="${x0}" y="${y+8}" width="${bw*d.a}" height="40" rx="10" fill="${col}"/>
+    <text x="${x0+bw+14}" y="${y+36}" fill="#F6F1FA" font-size="24" font-weight="800">${pc(d.a)}</text>`});
+  g+=`<line x1="${mx}" x2="${mx}" y1="4" y2="${H-26}" stroke="#F2C46B" stroke-width="2" stroke-dasharray="6 6"/><text x="${mx}" y="${H-6}" text-anchor="middle" fill="#F2C46B" font-size="13" font-weight="700">meta 70 %</text></svg>`;
+  return g;
+}
+function radar(S,size=500){
+  const cx=size/2,cy=size/2+6,R=size/2-95,ang=i=>-Math.PI/2+i*2*Math.PI/5;
+  const pt=(i,v)=>[cx+Math.cos(ang(i))*R*v/5,cy+Math.sin(ang(i))*R*v/5];
+  let g=`<svg class="radar" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="Promedio HEART por interfaz">`;
+  [1,2,3,4,5].forEach(l=>g+=`<polygon points="${DIMS.map((_,i)=>pt(i,l).join(',')).join(' ')}" fill="none" stroke="rgba(255,255,255,${l===5?.18:.08})"/>`);
+  DIMS.forEach(([c,es],i)=>{const [x,y]=pt(i,5.9);g+=`<line x1="${cx}" y1="${cy}" x2="${pt(i,5)[0]}" y2="${pt(i,5)[1]}" stroke="rgba(255,255,255,.08)"/><text x="${x}" y="${y}" text-anchor="middle" dy=".35em" fill="#C9BFD8" font-size="15" font-weight="700">${c} · ${es.split(' ')[0]}</text>`});
+  [[0,'#FF7B89'],[1,'#A5CAD2']].forEach(([k,col],j)=>{const v=S.iface[k].dims;g+=`<polygon class="ar" style="--d:${.2+j*.3}" points="${v.map((x,i)=>pt(i,x).join(',')).join(' ')}" fill="${col}" fill-opacity=".22" stroke="${col}" stroke-width="3"/>`;
+    v.forEach((x,i)=>{const [px,py]=pt(i,x);g+=`<circle class="fadein" style="--d:${.6+j*.3}" cx="${px}" cy="${py}" r="5" fill="${col}"/>`})});
+  return g+'</svg>';
+}
+function likert(S){
+  const W=1460,rh=36,x0=330,mid=x0+470,u=470,H=Q.length*rh+46;
+  const lc=['#FF5E73','#FF9AA6','#7C7290','#9FDCC4','#3FBF8E'];
+  let g=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Distribución de respuestas por pregunta">`;
+  S.q.forEach((q,i)=>{const y=6+i*rh,n=S.n||1,d=q.dist.map(c=>c/n);
+    const neg=d[0]+d[1]+d[2]/2;let x=mid-neg*u;const dimc=DIMS[Math.floor(i/3)][3];
+    g+=`<text x="0" y="${y+21}" fill="${dimc}" font-size="14" font-weight="800">P${i+1}</text><text x="40" y="${y+21}" fill="#C9BFD8" font-size="14.5">${QS[i]}</text><text x="${x0-12}" y="${y+21}" text-anchor="end" fill="#9286A8" font-size="12" font-weight="700">${IF[i%3].slice(0,3).toUpperCase()}</text>`;
+    d.forEach((v,k)=>{if(v>0){g+=`<rect class="gr" style="--d:${.03*i}" x="${x}" y="${y+4}" width="${Math.max(0,v*u-1.5)}" height="${rh-10}" rx="4" fill="${lc[k]}"/>`;if(v>=.07)g+=`<text class="fadein" style="--d:${.03*i+.5}" x="${x+v*u/2}" y="${y+21}" text-anchor="middle" font-size="12" font-weight="800" fill="${k===2?'#F6F1FA':'#1B1524'}">${Math.round(v*100)}</text>`;x+=v*u}});
+    g+=`<text x="${mid+u+26}" y="${y+21}" fill="#F6F1FA" font-size="15" font-weight="800">${f1(q.m)}</text><text x="${mid+u+70}" y="${y+21}" fill="${q.a>=.7?'#5BD3A4':'#FF8A9A'}" font-size="15" font-weight="800">${pc(q.a)}</text>`;
+    if(i%3===2&&i<14)g+=`<line x1="0" x2="${W}" y1="${y+rh-2}" y2="${y+rh-2}" stroke="rgba(255,255,255,.07)"/>`});
+  const yb=Q.length*rh+18;
+  g+=`<line x1="${mid}" x2="${mid}" y1="0" y2="${yb-10}" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/>`;
+  ['1 Totalmente en desacuerdo','2','3 Neutral','4','5 Totalmente de acuerdo'].forEach((t,k)=>{const xx=x0-20+[0,250,330,480,560][k];g+=`<rect x="${xx}" y="${yb+4}" width="14" height="14" rx="3" fill="${lc[k]}"/><text x="${xx+20}" y="${yb+16}" fill="#C9BFD8" font-size="13">${t}</text>`});
+  g+=`<text x="${mid+u+26}" y="${yb+16}" fill="#9286A8" font-size="12" font-weight="700">PROM.</text><text x="${mid+u+70}" y="${yb+16}" fill="#9286A8" font-size="12" font-weight="700">ACUERDO</text>`;
+  return g+'</svg>';
+}
+function bullets(S){
+  const W=720,rh=52,x0=285,bw=290;
+  const lab=[['Satisfacción al donar','Valora el seguimiento','Entiende cómo donar sin ayuda','Usaría en la próxima emergencia','Registra en ≤ 2 min (observado)'],['Cómodo/a como voluntario','Motivado por tiempo límite','Entiende los 4 pasos','Volvería como voluntario','Completa sin ayuda (observado)']];
+  return S.gsm.map((m,j)=>{let g=`<svg width="${W}" height="${m.length*rh+8}" viewBox="0 0 ${W} ${m.length*rh+8}" role="img">`;
+    m.forEach((r,i)=>{const y=4+i*rh,ok=r.v>=r.meta,col=DIMS[r.d][3];
+      g+=`<text x="0" y="${y+20}" fill="${col}" font-size="13" font-weight="800">${DIMS[r.d][0]}</text><text x="22" y="${y+20}" fill="#E5DDF0" font-size="15">${lab[j][i]}</text>
+      <rect x="${x0}" y="${y+5}" width="${bw}" height="24" rx="7" fill="rgba(255,255,255,.07)"/>
+      <rect class="gr" style="--d:${.08*i+j*.3}" x="${x0}" y="${y+5}" width="${bw*r.v}" height="24" rx="7" fill="${ok?'#5BD3A4':'#FF8A9A'}"/>
+      <line x1="${x0+bw*r.meta}" x2="${x0+bw*r.meta}" y1="${y}" y2="${y+34}" stroke="#F2C46B" stroke-width="3"/>
+      <text x="${x0+bw+16}" y="${y+23}" fill="#F6F1FA" font-size="18" font-weight="800">${pc(r.v)}</text><text x="${x0+bw+70}" y="${y+23}" fill="#9286A8" font-size="13">meta ${pc(r.meta)}</text>`});
+    return g+'</svg>'}).join('');
+}
+function heat(S){
+  const rows=[...S.com.map(s=>({...s,g:'Comodidad digital'})),...S.edad.map(s=>({...s,g:'Edad',k:s.k+' años'})),...S.ayuda.map(s=>({...s,g:'Observación',k:s.k.replace('Necesitó ayuda','Ayuda').replace('No necesitó ayuda','Sin ayuda')}))];
+  const cw=92,rh=42,x0=250,W=x0+cw*6+10,H=rows.length*rh+44;
+  const color=v=>{const t=Math.max(0,Math.min(1,(v-1)/4));const a=[255,94,115],b=[242,196,107],c=[63,191,142];const m=t<.5?a.map((x,i)=>x+(b[i]-x)*t*2):b.map((x,i)=>x+(c[i]-x)*(t-.5)*2);return `rgb(${m.map(Math.round)})`};
+  let g=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Mapa de calor de promedios por segmento">`;
+  [...DIMS.map(d=>d[0]),'Gral.'].forEach((t,i)=>g+=`<text x="${x0+i*cw+cw/2}" y="20" text-anchor="middle" fill="#C9BFD8" font-size="15" font-weight="800">${t}</text>`);
+  let last='';
+  rows.forEach((r,i)=>{const y=32+i*rh;if(r.g!==last&&i){g+=`<line x1="0" x2="${W}" y1="${y-3}" y2="${y-3}" stroke="rgba(255,255,255,.12)"/>`}last=r.g;
+    g+=`<text x="0" y="${y+25}" fill="#F6F1FA" font-size="15" font-weight="600">${esc(r.k)}</text><text x="${x0-12}" y="${y+25}" text-anchor="end" fill="#9286A8" font-size="13">n=${r.c}</text>`;
+    [...r.dims,r.m].forEach((v,k)=>g+=`<rect class="fadein" style="--d:${.03*i}" x="${x0+k*cw+3}" y="${y+2}" width="${cw-6}" height="${rh-6}" rx="8" fill="${color(v)}" fill-opacity="${k===5?1:.9}"/><text class="fadein" style="--d:${.03*i}" x="${x0+k*cw+cw/2}" y="${y+26}" text-anchor="middle" fill="#1B1524" font-size="16" font-weight="800">${f1(v)}</text>`)});
+  return g+'</svg>';
+}
+function dots(S){
+  const W=640,H=300,x0=120,x1=W-24,lv=['Básica','Intermedia','Avanzada'];
+  const X=v=>x0+(v-1)/4*(x1-x0);
+  const cs={'No necesitó ayuda':'#5BD3A4','Necesitó ayuda una vez':'#F2C46B','Necesitó ayuda varias veces':'#FF7B89'};
+  let g=`<svg width="100%" viewBox="0 0 ${W} ${H}" role="img" aria-label="Puntaje de cada participante según comodidad digital">`;
+  [1,2,3,4,5].forEach(v=>g+=`<line x1="${X(v)}" x2="${X(v)}" y1="10" y2="${H-40}" stroke="rgba(255,255,255,.08)"/><text x="${X(v)}" y="${H-18}" text-anchor="middle" fill="#9286A8" font-size="13">${v}</text>`);
+  lv.forEach((l,j)=>{const y=40+j*80;g+=`<text x="0" y="${y+5}" fill="#F6F1FA" font-size="16" font-weight="700">${l}</text>`;
+    const ps=S.P.filter(p=>p.com===l);const mm=mean(ps.flatMap(p=>p.L));
+    if(ps.length)g+=`<line class="fadein" x1="${X(mm)}" x2="${X(mm)}" y1="${y-26}" y2="${y+26}" stroke="#F6F1FA" stroke-width="3"/>`;
+    ps.forEach((p,i)=>{const v=mean(p.L);g+=`<circle class="fadein" style="--d:${.05*i+j*.2}" cx="${X(v)}" cy="${y+((i%3)-1)*13}" r="8" fill="${cs[p.ayuda]||'#A9BCE0'}" stroke="#1B1524" stroke-width="2"/>`})});
+  g+=`<text x="${(x0+x1)/2}" y="${H-1}" text-anchor="middle" fill="#9286A8" font-size="12.5">Promedio de las 15 respuestas de cada participante (│ = promedio del grupo)</text>`;
+  return g+'</svg>';
+}
+
+/* ---------- Diapositivas ---------- */
+const ini=(s,perm)=>/anónim/i.test(perm)||!s?'Participante anónimo':s.replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ ]/g,' ').trim().split(/\s+/).map(w=>w[0].toUpperCase()+'.').join(' ');
+function build(S){
+  const n=S.n,need=Math.max(0,15-n);
+  const comB=S.com.find(s=>s.k==='Básica'),comA=S.com.find(s=>s.k==='Avanzada'),comI=S.com.find(s=>s.k==='Intermedia');
+  const tLong=S.tiempo.find(s=>/Más de 3/.test(s.k)),tShort=S.P.filter(p=>/Menos de 1|1 a 2/.test(p.tiempo));
+  const best=S.q.map((q,i)=>[q.a,i]).sort((a,b)=>b[0]-a[0]),worstD=S.dim.map((d,i)=>[d.a,i]).sort((a,b)=>a[0]-b[0])[0];
+  const bestD=S.dim.map((d,i)=>[d.a,i]).sort((a,b)=>b[0]-a[0])[0];
+  const pf=t=>`<div class="pfoot"><span>AyniRelief · Examen final</span><span>${t}</span></div>`;
+  const ph=(img,cls='',marks=[])=>{const W=244,H=567,s=H/822,xo=(W-368*s)/2;
+    return `<div class="ph ${cls}"><img src="img/${img}.jpg" alt="">${marks.map(([x,y,w,h,n,k],i)=>`<span class="mk ${k}" style="--d:${.6+i*.25};left:${((x-4)*s+xo)/W*100}%;top:${((y-4)*s)/H*100}%;width:${(w+8)*s/W*100}%;height:${(h+8)*s/H*100}%"><i>${n}</i></span>`).join('')}</div>`};
+  const B=(n)=>`<i class="nb bad">${n}</i>`,G=(n)=>`<i class="nb good">${n}</i>`;
+  const fx=rows=>`<div class="fx">${rows.map(([a,b],i)=>`<div class="fxr" style="--d:${.5+i*.15}"><span class="x">${B(i+1)}${a}</span><i>${ic('chev',22)}</i><span class="y">${G(i+1)}${b}</span></div>`).join('')}</div>`;
+  const NOTE=`${n} participantes · datos ${LIVE?'en vivo':'al '+SNAP_DATE}`;
+  const QUOTES=S.P.filter(p=>/^Sí/.test(p.cita));
+  const pick=(re,field)=>{const p=QUOTES.find(p=>re.test(p[field]));return p?{t:p[field],a:ini(p.ini,p.cita)+' · '+p.edad+' años'}:null};
+  const qq=[[pick(/tiempo real/i,'gusto'),'Seguimiento','o'],[pick(/voluntarios que recogen/i,'gusto'),'Recolección','o'],[pick(/menos pasos|tedioso/i,'gusto'),'Tutorial','w'],[pick(/monetari/i,'conf'),'Donar dinero','w'],[pick(/letras/i,'mejora'),'Accesibilidad','w'],[pick(/modo noche/i,'mejora'),'Accesibilidad','w']].filter(x=>x[0]);
+  const mentions=re=>S.P.filter(p=>re.test([p.gusto,p.conf,p.mejora,p.mom].join(' '))).length;
+
+  return [
+/* 1 */{s:'Carátula',h:`<div class="slide cover">${pf('Carátula')}<div class="row rv" style="gap:30px">${LOGO(160,'logo-big')}<div><div class="kick">Examen final · Presentación ejecutiva, defensa del proyecto y validación de usabilidad</div><h1>AyniRelief</h1></div></div>
+  <p class="lead rv" style="--d:.3;font-size:27px;max-width:1150px">Sistema de logística y donaciones para emergencias en Arequipa, validado con usuarios reales bajo el framework HEART de Google.</p>
+  <div class="team rv" style="--d:.55"><span class="person"><i style="background:var(--coral)">L</i>Leyna Joneth Llacho Cárdenas</span><span class="person"><i style="background:var(--azul)">M</i>Miguel Isac Cutipa Hancco</span></div>
+  <div class="meta rv" style="--d:.75">Análisis y Diseño de Software · Universidad Continental<br>Docente: Victor Alfonzo Cornejo Arismendi · Diciembre 2026</div></div>`,
+ n:'Buenos días. Somos Leyna y Miguel y presentamos la versión final de AyniRelief. En esta etapa no solo diseñamos: pusimos la app en manos de personas reales, medimos su experiencia con el framework HEART y corregimos el diseño con lo que encontramos.'},
+
+/* 2 */{s:'Resumen ejecutivo',h:`<div class="slide">${pf('Resumen ejecutivo')}<div class="kick rv">Descripción general del proyecto</div>
+  <h2 class="t rv" style="--d:.1;font-size:54px;max-width:1300px">Que la ayuda llegue rápido y cada donante sepa dónde terminó su donación.</h2>
+  <div class="row rv" style="--d:.2;gap:14px;flex-wrap:wrap"><span class="tagb c">${ic('alert',22)} Ayuda sin rastro</span><span class="tagb o">${ic('qr',22)} App + QR + seguimiento en vivo</span><span class="tagb a">${ic('chart',22)} Validada con HEART</span></div>
+  <div class="kbig rv" style="--d:.35">
+   <div><b class="c-coral">${n}</b><span>personas reales</span></div>
+   <div><b class="c-acento">${f1(S.m)}</b><span>de 5 · puntaje HEART</span></div>
+   <div><b class="c-ok">${pc(S.a)}</b><span>de acuerdo (4 o 5)</span></div>
+   <div><b class="c-warn">${S.ok}/10</b><span>metas GSM cumplidas</span></div></div></div>`,
+ n:`<b>Problema:</b> en huaicos y heladas la ayuda existe, pero se coordina por WhatsApp: donaciones sin rastro, viajes duplicados y acopios saturados. <b>Solución:</b> AyniRelief, una app para donantes, voluntarios con vehículo y encargados de acopio, más un panel web; un QR une todo el recorrido y el donante lo sigue en vivo. <b>Esta etapa:</b> la validamos con ${n} personas reales. Puntaje HEART ${f1(S.m)} de 5, ${pc(S.a)} de respuestas de acuerdo y ${S.ok} de 10 metas GSM cumplidas; las que no se cumplieron nos dijeron qué corregir.`},
+
+/* 3 */{s:'Evolución',h:`<div class="slide">${pf('Evolución del producto')}<div class="kick rv">Evolución y prototipado final</div><h2 class="t rv" style="--d:.1;font-size:50px">Analizar → prototipar → validar con personas.</h2>
+  <div class="steps3 rv" style="--d:.2">
+   <div><span>C1</span><b>Análisis</b><small>SRS y casos de uso</small></div><i>${ic('chev',40)}</i>
+   <div><span>C2</span><b>Prototipo</b><small>Figma + app navegable</small></div><i>${ic('chev',40)}</i>
+   <div class="now"><span>Final</span><b>Validación</b><small>${n} usuarios + rediseño</small></div></div>
+  <div class="row rv" style="--d:.4;gap:14px;flex-wrap:wrap"><span class="kick" style="color:var(--ink3)">Corregido tras el C2:</span><span class="tagb c">${ic('help',20)} Tutorial tras el login</span><span class="tagb a">${ic('list',20)} Encuesta fuera de la app</span><span class="tagb b">${ic('chart',20)} Panel web sin cortes</span></div></div>`,
+ n:'En el Consolidado 1 hicimos el análisis: problema, actores, requisitos y casos de uso. En el Consolidado 2, el prototipo de alta fidelidad en Figma y en HTML navegable, con tres roles móviles y el panel web. Después del C2 corregimos tres cosas: el tutorial ahora aparece recién al iniciar sesión, según el rol, y se puede saltar; sacamos la encuesta de dentro de la app porque interrumpía la tarea; y arreglamos el panel web para que el menú no se corte. En esta etapa final validamos con usuarios reales y rediseñamos con lo que encontramos.'},
+
+/* 3b Errores */{s:'Errores detectados',h:`<div class="slide" style="gap:20px">${pf('Errores detectados por los usuarios')}<div class="kick rv">Lo que estaba mal · lo señalaron los participantes</div>
+  <div class="row rv" style="--d:.1;gap:40px;align-items:flex-end"><h2 class="t" style="font-size:50px">10 errores encontrados</h2><div class="cnt3"><span class="c-ok"><b>7</b>corregidos</span><span class="c-warn"><b>1</b>parcial</span><span class="c-bad"><b>2</b>pendientes</span></div></div>
+  <div class="errg rv" style="--d:.25">${[['Tutorial muy largo (11 pasos)','ok'],['“Siguiente” parecía botón real','ok'],['No se podía repetir el tutorial','ok'],['Letra pequeña','ok'],['Sin modo noche','ok'],['Donar dinero confuso','ok'],['Faltaban Plin y transferencia','ok'],['Registrar tarda más de 2 min','mid'],['Checklist del voluntario confuso','no'],['Notificaciones poco visibles','no']].map(([t,k],i)=>`<div class="eg ${k}"><i class="nb bad">${i+1}</i><b>${t}</b><span class="pill ${k}">${k==='ok'?'Corregido':k==='mid'?'Parcial':'Pendiente'}</span></div>`).join('')}</div></div>`,
+ n:`Queremos ser transparentes con lo que estaba mal. Estos son los diez errores que notaron los participantes. Uno: el tutorial de 11 pasos era tedioso. Dos: el botón “Siguiente” del tutorial parecía un botón real. Tres: no se podía repetir el tutorial. Cuatro: la letra era pequeña; dos personas lo pidieron y quienes usan pocas apps calificaron ${comB?f1(comB.m):'-'} de 5. Cinco: no había modo noche. Seis: donar dinero no se entendía. Siete: faltaban Plin y transferencia. Ocho: registrar una donación tomó más de 2 minutos a muchos; solo el ${pc(S.rapid)} lo hizo en 2 minutos o menos. Nueve: la entrega y el checklist del voluntario confundieron. Y diez: las notificaciones y los gráficos del panel deberían ser más visibles. Siete ya están corregidos, uno en parte y dos quedan para el siguiente ciclo.`},
+
+/* 4 */{s:'Antes vs. Ahora · Tutorial',h:`<div class="slide">${pf('Antes vs. Ahora · Tutorial')}<div class="kick rv">Antes vs. Ahora · 1 de 3 · Tutorial</div>
+  <div class="ba"><div class="shot a rv" style="--d:.2"><span class="lab">Antes · C2</span>${ph('antes_tour','',[[30,255,157,17,1,'bad'],[30,453,308,46,2,'bad']])}</div><div class="shot n rv" style="--d:.35"><span class="lab">Ahora · Final</span>${ph('ahora_tour','',[[30,255,153,17,1,'good'],[30,388,308,35,2,'good']])}</div>
+   <div class="why2 rv" style="--d:.45"><p class="bq">“Es tedioso tener tantos pasos.”</p>
+    ${fx([['11 pasos','7 pasos'],['“Siguiente” confundía','Aviso: “es una guía”'],['No se podía repetir','Botón en Perfil']])}
+    <span class="heu">${ic('check',18)} Heurísticas 3 y 10 de Nielsen · P9: ${pc(S.q[8].a)} dijo que el tutorial le ayudó</span></div></div></div>`,
+ n:'Primera corrección: el tutorial. En rojo, los errores: tenía 11 pasos y nos dijeron que era tedioso; una persona pensó que el botón “Siguiente” era un botón real; y otra no sabía cómo repetirlo. En verde, la corrección: bajamos a 7 pasos, el primer paso avisa que es una guía y que los botones no hacen cambios, y agregamos “Ver el tutorial otra vez” en Perfil. Aplica las heurísticas 3, control del usuario, y 10, ayuda y documentación.'},
+
+/* 5 */{s:'Antes vs. Ahora · Accesibilidad',h:`<div class="slide">${pf('Antes vs. Ahora · Accesibilidad')}<div class="kick rv">Antes vs. Ahora · 2 de 3 · Accesibilidad</div>
+  <div class="ba"><div class="shot a rv" style="--d:.2"><span class="lab">Antes · C2</span>${ph('antes_perfil','',[[18,81,332,544,1,'bad dash']])}</div><div class="shot n rv" style="--d:.35"><span class="lab">Ahora · Final</span>${ph('ahora_perfil','',[[35,373,298,40,1,'good'],[281,430,52,32,2,'good'],[35,479,298,52,3,'good']])}</div>
+   <div class="why2 rv" style="--d:.45">${comB&&comA?`<div class="vs"><div><b class="c-bad">${f1(comB.m)}</b><span>usan pocas apps</span></div><em>vs</em><div><b class="c-ok">${f1(comA.m)}</b><span>usan muchas apps</span></div></div>`:''}
+    ${fx([['Letra pequeña','3 tamaños de letra'],['Sin modo noche','Modo oscuro'],['Tutorial escondido','Repetir desde Perfil']])}
+    <span class="heu">${ic('check',18)} Heurística 7 de Nielsen · WCAG 1.4.4</span></div></div></div>`,
+ n:`Segunda corrección: accesibilidad. El dato más fuerte de la encuesta fue la brecha digital: quienes usan pocas apps calificaron ${comB?f1(comB.m):'-'} de 5 y quienes usan muchas, ${comA?f1(comA.m):'-'}. Antes, el Perfil no tenía ningún ajuste. Dos personas pidieron letra más grande y una, modo noche. Ahora hay tamaño de letra en tres niveles, modo oscuro y el botón para repetir el tutorial, todo en Perfil, con efecto inmediato.`},
+
+/* 6 */{s:'Antes vs. Ahora · Donar dinero',h:`<div class="slide">${pf('Antes vs. Ahora · Donar dinero')}<div class="kick rv">Antes vs. Ahora · 3 de 3 · Donar dinero</div>
+  <div class="ba"><div class="shot a rv" style="--d:.2"><span class="lab">Antes · C2</span>${ph('antes_dinero','',[[18,188,332,186,1,'bad']])}</div><div class="shot n rv" style="--d:.35"><span class="lab">Ahora · Final</span>${ph('ahora_dinero','',[[18,469,332,164,1,'good']])}</div>
+   <div class="why2 rv" style="--d:.45"><p class="bq">“No entendí muy bien lo de las donaciones monetarias.”</p>
+    ${fx([['Solo tarjeta o Yape','+ Plin y transferencia'],['Flujo confuso','Guía de 3 pasos']])}
+    <span class="heu">${ic('check',18)} Heurística 2 de Nielsen: el lenguaje de los bancos que ya usan</span></div></div></div>`,
+ n:'Tercera corrección: donar dinero. Una participante no entendió el flujo y otra pidió pagar con Plin o transferencia. Ahora la pantalla tiene arriba una guía de tres pasos: campaña, monto y pago; y además de tarjeta y Yape se puede pagar con Plin o por transferencia, con el CCI listo para copiar. Cada método tiene su propia validación.'},
+
+/* 7 */{s:'Interfaz real',h:`<div class="slide" style="gap:22px">${pf('Interfaz real final')}<div class="kick rv">Interfaz real · <a href="${APPURL}" target="_blank" rel="noopener" style="color:inherit">${APPURL.replace('https://','')}</a></div><h2 class="t rv" style="--d:.1;font-size:44px">La app final, tal como la usaron.</h2>
+  <div class="gal rv" style="--d:.2">${[['ahora_inicio','Inicio'],['ahora_seguimiento','Seguimiento en vivo'],['ahora_mapa','Puntos de acopio'],['ahora_rec','Recolección'],['07_qr','QR de la donación']].map(([im,t],k)=>`<figure class="rv" style="--d:${.25+k*.08}">${ph(im,'sm2')}<figcaption><b>${t}</b></figcaption></figure>`).join('')}</div></div>`,
+ n:'Esta es la interfaz real final, publicada en Vercel. El inicio del donante con la alerta de emergencia y su donación en curso; el seguimiento en vivo, con el voluntario en el mapa, que fue de lo mejor calificado; el mapa de puntos de acopio con filtros; la recolección del voluntario en cuatro pasos con un solo botón; y el QR que une al donante, al voluntario y al acopio.'},
+
+/* 8 */{demo:1,s:'Demo en vivo',h:`<div class="slide">${pf('Demostración')}<div class="kick rv">Demostración en vivo · prototipo real</div><div class="demo"><div class="phone rv" style="--d:.1"><div class="screen">${PRINT?`<img src="img/ahora_tour.jpg" style="width:100%;height:100%;object-fit:cover;object-position:top">`:`<iframe title="Demo del tutorial" data-src="${APPSRC}#demo-tutorial" loading="lazy"></iframe>`}</div></div>
+  <div style="display:flex;flex-direction:column;gap:22px"><h2 class="t rv" style="--d:.15;font-size:44px">Primer uso con el tutorial nuevo de 7 pasos</h2><p class="lead rv" style="--d:.25;font-size:20px">Bienvenida, inicio de sesión y el tutorial según el rol. La app se usa sola: no es un video.</p>${PRINT?`<div class="caps">${['Bienvenida en 3 pantallas','Inicio de sesión con cuenta de prueba','El tutorial empieza solo según el rol','7 pasos: resalta cada botón y se puede saltar'].map((t,i)=>`<div class="cap done"><span class="n">${i+1}</span><span>${t}</span></div>`).join('')}</div><span class="sm">Demo interactiva en aynirelief.vercel.app/final</span>`:`<div class="caps"><div class="wait"><span class="dot3"><i></i><i></i><i></i></span>Iniciando la demo…</div></div><button class="replay">${ic('refresh',18)} Repetir demo (R)</button>`}</div></div></div>`,
+ n:'Aquí la app se usa sola. Pasa la bienvenida, inicia sesión como donante y arranca el tutorial nuevo, ahora de siete pasos y con el aviso de que es una guía.'},
+
+/* 9-10 GSM */
+...[0,1].map(j=>({s:`Matriz GSM ${j+1}`,h:`<div class="slide" style="gap:18px">${pf('Matriz GSM '+(j+1))}<div class="kick rv">Estrategia de medición · Matriz GSM ${j+1} de 2 · ${j?'Rol voluntario':'Rol donante'}</div>
+  <h2 class="t rv" style="--d:.1;font-size:34px">${j?'Interfaz 2: recolección colaborativa del voluntario':'Interfaz 1: donación de productos y seguimiento en vivo'}</h2>
+  <table class="gsm rv" style="--d:.2"><thead><tr><th style="width:96px">HEART</th><th class="g">Goal · objetivo</th><th class="s">Signal · señal</th><th class="m">Metric · métrica</th><th style="width:200px">Resultado / meta</th></tr></thead><tbody>
+  ${GSM[j].map((r,i)=>{const g=S.gsm[j][i],ok=g.v>=g.meta;return `<tr><td style="text-align:center"><span class="dimb" style="background:${DIMS[i][3]}">${DIMS[i][0]}</span><span class="dimn">${DIMS[i][2]}</span></td><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td><div class="res">${pc(g.v)}<span class="pill ${ok?'ok':'no'}">${ok?'Cumple':'No cumple'}</span></div><span class="sm">meta ≥ ${pc(g.meta)}</span></td></tr>`}).join('')}
+  </tbody></table></div>`,
+ n:j?'La segunda matriz mide la recolección del voluntario. Felicidad: que se sienta seguro; compromiso: que el tiempo límite lo motive; adopción: que entienda los cuatro pasos; retención: que vuelva a participar; y éxito: que complete todo sin ayuda, lo cual observamos directamente.':'La primera matriz mide la interfaz de donación de productos. Para cada dimensión HEART definimos un objetivo, la señal que lo evidencia y una métrica con meta. La felicidad se mide con la satisfacción al donar, el compromiso con el uso del seguimiento en vivo, la adopción con entender cómo donar sin ayuda, la retención con la intención de volver a usarla, y el éxito con el tiempo de registro, que cronometramos.'})),
+
+/* 11 Instrumento */{s:'Instrumento',h:`<div class="slide" style="gap:20px">${pf('Instrumento de validación')}<div class="kick rv">Instrumento de validación · Google Forms</div><h2 class="t rv" style="--d:.1;font-size:46px">15 preguntas · 5 dimensiones · escala 1 a 5</h2>
+  <div class="inst rv" style="--d:.2">${DIMS.map(([c,es,en,col],d)=>`<div class="dcol" style="border-top:5px solid ${col}"><h3><span class="dimb" style="background:${col};width:38px;height:38px;font-size:18px;border-radius:11px">${c}</span>${es}</h3>${[0,1,2].map(k=>`<div class="qq2"><em>P${d*3+k+1}</em>${QS[d*3+k]}</div>`).join('')}</div>`).join('')}</div>
+  <div class="row rv" style="--d:.35;gap:14px;flex-wrap:wrap"><span class="tagb c">${ic('list',20)} Donación · Recolección · General</span><span class="tagb a">${ic('eye',20)} + observación del entrevistador</span><a class="tagb o lnkx" href="${FORM}" target="_blank" rel="noopener">${ic('doc',20)} Abrir el formulario real</a></div></div>`,
+ n:'El instrumento es una encuesta cerrada de 15 preguntas en escala Likert de 1, totalmente en desacuerdo, a 5, totalmente de acuerdo. Cada dimensión HEART tiene tres preguntas: una de la interfaz de donación, una de la recolección del voluntario y una general; así cada pregunta alimenta directamente una métrica de las matrices GSM. Además pedimos consentimiento, registramos el perfil del participante y, como entrevistadores, anotamos el tiempo, si necesitó ayuda y qué tareas completó. Por ejemplo, la P1 dice: “Me sentí satisfecho con la experiencia de registrar una donación de productos”.'},
+/* 12 Muestra */{s:'Muestra',h:`<div class="slide" style="gap:20px">${pf('Análisis de resultados · muestra')}<div class="kick rv">Análisis de resultados · ${NOTE}</div><h2 class="t rv" style="--d:.1;font-size:40px">Quiénes probaron AyniRelief.</h2>
+  ${need?`<div class="warnbox rv" style="--d:.15">${ic('alert',20)}<span>Muestra en curso: ${n} de 15 entrevistas mínimas. Los gráficos se actualizan solos con cada respuesta nueva del formulario.</span></div>`:''}
+  <div class="grid rv" style="--d:.2;grid-template-columns:repeat(4,1fr)">
+   <div class="dn"><h3>Edad</h3>${donut(S.edad.map(s=>[s.k+' años',s.c]),130)}</div>
+   <div class="dn"><h3>Comodidad con apps</h3>${donut(S.com.map(s=>[s.k,s.c]),130)}</div>
+   <div class="dn"><h3>¿Donó antes?</h3>${donut(S.donC,130)}</div>
+   <div class="dn"><h3>Dispositivo usado</h3>${donut(S.disp,130)}</div></div>
+  <div class="chipsx rv" style="--d:.35">${S.ent.map(([k,c])=>`<span class="cx">${ic('user',18)} Entrevistó ${esc(k)}: <b>${c}</b></span>`).join('')}<span class="cx">${ic('check',18)} Cada persona usó la app antes de responder</span><span class="cx">${ic('clock',18)} Tiempo cronometrado por el entrevistador</span></div></div>`,
+ n:`Encuestamos a ${n} personas, cada una usando la app en su celular antes de responder. La muestra mezcla edades, niveles de comodidad digital y experiencia donando, lo que nos permite comparar segmentos.`},
+
+/* 12b Evidencia */{s:'Evidencia de aplicación',h:`<div class="slide" style="gap:18px">${pf('Evidencia de aplicación')}<div class="kick rv">Evidencia de aplicación · personas reales, con la app en la mano</div><h2 class="t rv" style="--d:.1;font-size:38px">${n} personas reales probaron la app y respondieron el formulario.</h2>
+  <div class="two" style="grid-template-columns:1fr 330px;gap:30px;align-items:stretch">
+   <div class="evg rv" style="--d:.2">${[['e4','Prueba presencial con la app'],['e5','Responde la sección H'],['e7','Responde la sección T'],['e1','Envío del formulario y la app'],['e8','Envío y confirmación “Listo”'],['e2','Confirmación: “Ya lo llené”'],['e3','Pantalla de envío'],['e6','Constancia de envío']].map(([im,t],k)=>`<figure class="rv" style="--d:${.25+k*.07}"><img src="img/${im}.jpg" alt="${t}"><figcaption>${t}</figcaption></figure>`).join('')}</div>
+   <div class="rv" style="--d:.3;display:flex;flex-direction:column;gap:14px">
+    <a class="qrc" href="${FORM}" target="_blank" rel="noopener"><img src="img/qr_form.png" alt="Código QR del formulario"><span><b>Formulario de la encuesta</b>Escanea o haz clic para abrirlo</span></a>
+    <a class="qrc" href="${SHEETURL}" target="_blank" rel="noopener"><img src="img/qr_sheet.png" alt="Código QR de las respuestas"><span><b>Respuestas en Google Sheets</b>${n} registros con fecha y hora</span></a>
+    <div class="sm" style="line-height:1.45">Rostros, nombres y correos difuminados para proteger a los participantes. ${S.ent.map(([k,c])=>`${esc(k)}: ${c}`).join(' · ')} entrevistas.</div></div></div></div>`,
+ n:`Para que quede claro que son personas reales: aquí hay fotos de las pruebas presenciales, con la persona usando la app y luego respondiendo el formulario, y capturas de quienes lo respondieron a distancia. Profesor, con estos códigos puede abrir el formulario y la hoja de respuestas, que tiene la fecha y hora de cada uno de los ${n} registros.`},
+
+/* 13 HEART */{s:'Resultados HEART',h:`<div class="slide" style="gap:20px">${pf('Resultados por dimensión HEART')}<div class="kick rv">Resultados por dimensión · ${NOTE}</div><h2 class="t rv" style="--d:.1;font-size:40px">${DIMS[bestD[1]][1]} es lo más fuerte; ${DIMS[worstD[1]][1].toLowerCase()} es lo que más hay que cuidar.</h2>
+  <div class="two" style="grid-template-columns:1.25fr 1fr"><div class="rv" style="--d:.2">${big(heartBars(S),1.12)}</div>
+   <div class="rv" style="--d:.3;display:flex;flex-direction:column;align-items:center;gap:6px">${radar(S)}<div class="leg" style="flex-direction:row;gap:22px;font-size:15px"><span><i style="background:#FF7B89"></i>Donación · ${f1(S.iface[0].m)}</span><span><i style="background:#A5CAD2"></i>Recolección · ${f1(S.iface[1].m)}</span></div><span class="sm">Promedio (1 a 5) por dimensión e interfaz</span></div></div></div>`,
+ n:`A la izquierda, el porcentaje de acuerdo por dimensión con la meta del 70 %. ${DIMS[bestD[1]][1]} tiene el mayor porcentaje de acuerdo, ${pc(S.dim[bestD[1]].a)}, y ${DIMS[worstD[1]][1].toLowerCase()} el más bajo, ${pc(S.dim[worstD[1]].a)}; por debajo de la meta del 70 % quedan: ${DIMS.filter((_,i)=>S.dim[i].a<.7).map(d=>d[1].toLowerCase()).join(' y ')||'ninguna'}. A la derecha, el radar compara las dos interfaces: la donación promedia ${f1(S.iface[0].m)} y la recolección del voluntario ${f1(S.iface[1].m)}; la donación es mayor en ${S.iface[0].dims.filter((v,i)=>v>S.iface[1].dims[i]).length} de las 5 dimensiones.`},
+
+/* 14 Likert */{s:'Detalle por pregunta',h:`<div class="slide" style="gap:16px">${pf('Distribución por pregunta')}<div class="kick rv">Distribución de las respuestas · gráfico Likert divergente</div><h2 class="t rv" style="--d:.1;font-size:36px">Lo mejor: “${QS[best[0][1]]}” y “${QS[best[1][1]]}”. Lo más débil: completar las tareas.</h2>
+  <div class="rv" style="--d:.2">${likert(S)}</div></div>`,
+ n:`Este gráfico centra el neutral en la línea: a la derecha el acuerdo y a la izquierda el desacuerdo. Lo mejor valorado fue la P${best[0][1]+1}, “${QS[best[0][1]]}”, con ${pc(best[0][0])}, y la P${best[1][1]+1}, “${QS[best[1][1]]}”, con ${pc(best[1][0])}. Lo más débil: ${S.q.map((q,i)=>[q.a,i]).sort((a,b)=>a[0]-b[0]).slice(0,3).map(([a,i])=>`P${i+1}, “${QS[i]}”, con ${pc(a)}`).join('; ')}. Casi todas son de éxito en la tarea o del voluntario.`},
+
+/* 15 GSM vs meta */{s:'Métricas vs. metas',h:`<div class="slide" style="gap:18px">${pf('Métricas GSM: resultado vs. meta')}<div class="kick rv">Métricas GSM · resultado contra la meta definida</div><h2 class="t rv" style="--d:.1;font-size:38px">${S.ok} de 10 metas cumplidas: la donación convence, la recolección y la eficiencia aún no.</h2>
+  <div class="two" style="grid-template-columns:1fr 1fr;gap:50px;align-items:start">
+   <div class="rv" style="--d:.2"><h3 style="font-size:19px;margin-bottom:10px">Matriz 1 · Donación de productos</h3>${bullets(S).split('</svg>')[0]}</svg></div>
+   <div class="rv" style="--d:.3"><h3 style="font-size:19px;margin-bottom:10px">Matriz 2 · Recolección del voluntario</h3>${bullets(S).split('</svg>')[1]}</svg></div></div>
+  <div class="chipsx rv" style="--d:.4"><span class="cx"><i style="width:12px;height:12px;border-radius:3px;background:#5BD3A4;display:inline-block"></i> Cumple</span><span class="cx"><i style="width:12px;height:12px;border-radius:3px;background:#FF8A9A;display:inline-block"></i> No cumple</span><span class="cx"><i style="width:3px;height:16px;background:#F2C46B;display:inline-block"></i> Meta</span><span class="cx">${ic('clock',18)} Registraron la donación en ≤ 2 min: <b>${pc(S.rapid)}</b></span><span class="cx">${ic('check',18)} Sin ayuda: <b>${pc(S.sinAyuda)}</b></span></div></div>`,
+ n:`Comparando cada métrica con su meta: cumplimos ${S.ok} de 10, todas en la matriz de la donación: ${S.gsm[0].map((g,i)=>g.v>=g.meta?['satisfacción','compromiso con el seguimiento','adopción','retención','tiempo de registro'][i]:null).filter(Boolean).join(', ')}. No llegamos en adopción, en el tiempo de registro, donde solo el ${pc(S.rapid)} lo hizo en dos minutos o menos, ni en la matriz del voluntario. Eso es justo lo que atacamos con los rediseños.`},
+
+/* 16 Segmentos */{s:'Insights por segmento',h:`<div class="slide" style="gap:18px">${pf('Insights por segmento')}<div class="kick rv">Insights · ¿para quién funciona mejor?</div><h2 class="t rv" style="--d:.1;font-size:44px">La comodidad digital lo explica todo.</h2>
+  <div class="two" style="grid-template-columns:auto 1fr;gap:50px;align-items:center"><div class="rv" style="--d:.2">${big(heat(S),1.32)}</div>
+   <div class="rv" style="--d:.3">${comB&&comA?`<div class="vs big"><div><b class="c-bad">${f1(comB.m)}</b><span>usan pocas apps</span></div><em>vs</em><div><b class="c-ok">${f1(comA.m)}</b><span>usan muchas apps</span></div></div>`:''}</div></div></div>`,
+ n:`El mapa de calor muestra el promedio de cada dimensión por segmento: verde es alto y rojo, bajo. El patrón es claro: lo que más separa los resultados es la comodidad digital, más que la edad o la experiencia donando. Los usuarios avanzados promedian ${comA?f1(comA.m):'-'} y los básicos ${comB?f1(comB.m):'-'}: ${comA&&comB?f1(comA.m-comB.m):'-'} puntos de diferencia. También se ve que quienes necesitaron ayuda varias veces califican más bajo. Por eso priorizamos accesibilidad y un tutorial más corto.`},
+
+/* 17 Insights */{s:'Insights clave',h:`<div class="slide" style="gap:24px">${pf('Insights clave')}<div class="kick rv">¿Qué dicen los números?</div><h2 class="t rv" style="--d:.1;font-size:46px">4 hallazgos clave</h2>
+  <div class="ins4 rv" style="--d:.2">
+   <div><b class="c-ok">${pc(S.q[3].a)}</b><h3>valora el seguimiento en vivo</h3><span>Es nuestra propuesta de valor</span></div>
+   <div><b class="c-bad">${tLong?f1(tLong.m):'-'}</b><h3>califica quien tarda más de 3 min</h3><span>vs ${f1(mean(tShort.flatMap(p=>p.L)))} de quien tarda ≤ 2 min</span></div>
+   <div><b class="c-warn">${f1(S.iface[1].m)}</b><h3>la recolección del voluntario</h3><span>vs ${f1(S.iface[0].m)} de la donación</span></div>
+   <div><b class="c-acento">${pc(S.q[11].a)}</b><h3>recomendaría AyniRelief</h3><span>La retención es alta</span></div></div></div>`,
+ n:`Cuatro hallazgos. Uno: el ${pc(S.q[3].a)} valora el seguimiento en vivo; junto con el tutorial (${pc(S.q[8].a)}) es lo mejor calificado y confirma que la trazabilidad genera confianza. Dos: el tiempo importa; quien tardó más de tres minutos califica todo con ${tLong?f1(tLong.m):'-'}, y quien lo hizo en dos minutos o menos, con ${f1(mean(tShort.flatMap(p=>p.L)))}; por eso acortamos el tutorial y agregamos guías. Tres: la interfaz del voluntario es la más débil, ${f1(S.iface[1].m)} frente a ${f1(S.iface[0].m)} de la donación; es nuestro siguiente ciclo. Cuatro: el ${pc(S.q[11].a)} recomendaría la app. Además revisamos la calidad de los datos: ${S.flat.length} personas marcaron el mismo valor en las 15 preguntas; sin ellas el promedio pasa de ${f1(S.m)} a ${f1(S.restM)} y la conclusión no cambia.`},
+
+/* 18 Voz */{s:'Voz del usuario',h:`<div class="slide" style="gap:22px">${pf('Voz del usuario')}<div class="kick rv">Voz del usuario · con su permiso</div><h2 class="t rv" style="--d:.1;font-size:46px">Lo que nos dijeron</h2>
+  <div class="grid rv" style="--d:.2;grid-template-columns:repeat(3,1fr);gap:20px">${qq.slice(0,3).map(([q,tag,c])=>`<div class="quote big"><span class="tg" style="background:${c==='o'?'rgba(91,211,164,.16)':'rgba(242,196,107,.16)'};color:${c==='o'?'var(--ok)':'var(--warn)'}">${tag}</span><p>“${esc(q.t.length>140?q.t.slice(0,137)+'…':q.t)}”</p><span>${esc(q.a)}</span></div>`).join('')}</div></div>`,
+ n:'Estas son citas reales de participantes que nos dieron permiso. Lo positivo: el seguimiento en tiempo real les da la garantía de que su donación llega, y valoran que un voluntario recoja lo donado. Lo que mejorar: el tutorial tenía demasiados pasos. Las demás sugerencias, como letra más grande, modo noche, Plin o notificaciones más visibles, ya las vimos en la tabla de errores.'},
+
+/* 19 Cierre */{s:'Conclusiones',h:`<div class="slide cover" style="gap:30px">${pf('Conclusiones')}<div class="kick rv">Conclusiones</div><h2 class="t rv" style="--d:.1;font-size:60px">Genera confianza. Ahora, fácil para todos.</h2>
+  <div class="concl rv" style="--d:.25"><div><span class="ic o">${ic('check')}</span><b>Validado</b><small>${f1(S.m)} / 5 con ${n} personas</small></div><div><span class="ic c">${ic('refresh')}</span><b>Corregido</b><small>7 de 10 errores</small></div><div><span class="ic b">${ic('nav')}</span><b>Siguiente</b><small>Voluntario más guiado</small></div></div>
+  <div class="row rv" style="--d:.45;gap:14px;flex-wrap:wrap"><a class="url" href="${APPURL}" target="_blank" rel="noopener">aynirelief.vercel.app</a><a class="url" href="${FORM}" target="_blank" rel="noopener">Formulario</a><a class="url" href="${SHEETURL}" target="_blank" rel="noopener">Respuestas</a></div>
+  <div class="rv" style="--d:.6;font-family:var(--ft);font-size:40px;font-weight:800">Gracias. ¿Preguntas?</div></div>`,
+ n:`En conclusión: AyniRelief genera confianza; el puntaje es ${f1(S.m)} de 5 con ${n} personas reales y la mayoría la recomendaría. Corregimos 7 de los 10 errores que encontraron. Lo que falta es que sea igual de fácil para quien usa pocas apps, y el siguiente ciclo es hacer más guiada la recolección del voluntario y volver a medir las metas que no se cumplieron. Gracias, quedamos atentos a sus preguntas.`}
+  ];
+}
+
+const GSM=[
+ [['El donante termina satisfecho con la experiencia de donar.','Califica alto la experiencia al registrar su donación.','% que responde 4 o 5 en P1.'],
+  ['El donante sigue su donación hasta que llega.','Abre el seguimiento en vivo y lo considera útil.','% que responde 4 o 5 en P4.'],
+  ['Un donante nuevo dona desde el primer uso sin que le expliquen.','Registra su primera donación sin pedir ayuda.','% que responde 4 o 5 en P7.'],
+  ['El donante vuelve a usar la app en la próxima emergencia.','Declara intención de volver a donar con AyniRelief.','% que responde 4 o 5 en P10.'],
+  ['Registrar una donación es rápido y sin errores.','Tiempo cronometrado desde “Donar productos” hasta el QR.','% que registra en 2 minutos o menos.']],
+ [['El voluntario se siente seguro al recoger en un domicilio.','Califica alto la comodidad y seguridad del proceso.','% que responde 4 o 5 en P2.'],
+  ['El voluntario responde rápido a las solicitudes cercanas.','Acepta antes de que venza el tiempo límite.','% que responde 4 o 5 en P5.'],
+  ['El voluntario entiende el flujo de 4 pasos al primer intento.','Avanza de “Ir al domicilio” a “Entregar” sin retroceder.','% que responde 4 o 5 en P8.'],
+  ['El voluntario vuelve a participar en otra emergencia.','Declara que volvería a recolectar con la app.','% que responde 4 o 5 en P11.'],
+  ['El voluntario completa la recolección de principio a fin.','Llega a “Entregado” sin quedarse atascado.','% que completa las tareas sin ayuda (observado).']]];
+
+/* ---------- Motor de la presentación ---------- */
+let SL=[],cur=0,LIVE=false,S=null;
+function render(keep){
+  S=stats(DATA);SL=build(S);
+  $('#slides').innerHTML=SL.map(s=>s.h).join('');
+  if(!PRINT)go(keep?cur:0,true);
+  const lv=$('#live');if(lv){lv.className='live'+(LIVE?' on':'');lv.innerHTML=`<i></i>${LIVE?'Datos en vivo · '+S.n+' respuestas':'Datos al '+SNAP_DATE+' · '+S.n+' respuestas'}`}
+}
+const slides=()=>$$('#slides>.slide');
+function go(i,force){
+  i=Math.max(0,Math.min(SL.length-1,i));const el=slides();
+  if(!force&&i===cur&&el[i]?.classList.contains('on'))return;
+  const old=el[cur];if(old&&cur!==i){const f=$('iframe',old);if(f)f.src='about:blank'}
+  el.forEach((e,k)=>e.classList.toggle('on',k===i));cur=i;
+  if(SL[i].demo)startDemo();
+  $('#sec').textContent=SL[i].s;$('#cnt').textContent=`${i+1} / ${SL.length}`;$('#pg').style.width=((i+1)/SL.length*100)+'%';
+  $('#notes').innerHTML=`<b>Guion</b> — ${SL[i].n}`;
+  try{history.replaceState(null,'','#'+(i+1))}catch(e){}
+}
+function startDemo(){const s=slides()[cur];const f=$('iframe',s);if(!f)return;const caps=$('.caps',s);caps.innerHTML=`<div class="wait"><span class="dot3"><i></i><i></i><i></i></span>Iniciando la demo…</div>`;$('.replay',s)?.classList.remove('hl');f.src='about:blank';setTimeout(()=>{f.src=f.dataset.src},80)}
+addEventListener('message',e=>{const d=e.data;if(!d||!d.ayni)return;const s=slides()[cur];const f=$('iframe',s);if(!f||e.source!==f.contentWindow)return;const caps=$('.caps',s);
+  if(d.ayni==='done'||d.t==='done'){$$('.cap',caps).forEach(c=>{c.classList.remove('now');c.classList.add('done')});$('.replay',s)?.classList.add('hl');return}
+  if(d.ayni==='cap'){$('.wait',caps)?.remove();$$('.cap',caps).forEach(c=>{c.classList.remove('now');c.classList.add('done')});const n=$$('.cap',caps).length+1;caps.insertAdjacentHTML('beforeend',`<div class="cap now"><span class="n">${n}</span><span>${esc(d.t)}</span></div>`)}});
+document.addEventListener('click',e=>{if(e.target.closest('.replay'))startDemo()});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();
+  if(['arrowright',' ','pagedown','enter'].includes(k)){e.preventDefault();go(cur+1)}
+  else if(['arrowleft','pageup','backspace'].includes(k)){e.preventDefault();go(cur-1)}
+  else if(k==='n')$('#notes').classList.toggle('show');else if(k==='r')startDemo();
+  else if(k==='home')go(0);else if(k==='end')go(SL.length-1);
+  else if(k==='f'){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.())?.catch?.(()=>{})}
+  else if(k==='?'||k==='h')$('#help').classList.toggle('show');else if(k==='escape')$('#help').classList.remove('show')});
+
+/* datos en vivo desde Google Sheets (si hay conexión y la hoja es pública) */
+function loadLive(){
+  if(PRINT||/snapshot/.test(location.search))return;
+  const cb='__ayni'+Date.now();
+  window[cb]=res=>{try{const rows=(res.table.rows||[]).map(r=>(r.c||[]).map(c=>c?(c.v??''):''));const P=norm(rows);const sig=JSON.stringify(P.map(p=>p.L));if(P.length&&P.length>=DATA.length&&(sig!==window.__sig||!LIVE)){window.__sig=sig;DATA=P;LIVE=true;render(true)}}catch(e){}delete window[cb]};
+  const s=document.createElement('script');s.src=`https://docs.google.com/spreadsheets/d/${SHEET}/gviz/tq?tqx=out:json;responseHandler:${cb}&sheet=Respuestas&headers=1&_=${Date.now()}`;s.onerror=()=>s.remove();document.head.appendChild(s);
+}
+
+let DATA=norm(SNAP);
+if(PRINT)document.body.classList.add('print');
+$('#lgs').innerHTML=LOGO(30);$('#bp').innerHTML=ic('back',22);$('#bn').innerHTML=ic('chev',22);
+render(false);
+if(!PRINT){
+  const fit=()=>{const w=document.documentElement.clientWidth||innerWidth,h=document.documentElement.clientHeight||innerHeight;const k=Math.min(w/1600,h/900);$('#stage').style.transform=`translate(-50%,-50%) scale(${k})`};addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,250));fit();setTimeout(fit,300);
+  const h=parseInt(location.hash.slice(1));if(h>0)go(h-1,true);
+  $('#bn').onclick=()=>go(cur+1);$('#bp').onclick=()=>go(cur-1);$('#bh').onclick=()=>$('#help').classList.add('show');$('#hclose').onclick=()=>$('#help').classList.remove('show');
+  let sx=null;$('#stage').addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});$('#stage').addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>60)go(cur+(dx<0?1:-1));sx=null});
+  loadLive();setInterval(loadLive,60000);
+}
+
+}
+</script>
+</body>
+</html>

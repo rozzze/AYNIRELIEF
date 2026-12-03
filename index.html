@@ -56,6 +56,20 @@ button{cursor:pointer}
   .sbar{display:none!important}
 }
 #app{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden}
+/* Accesibilidad (nuevo tras la validación HEART): tamaño de letra y modo oscuro */
+#app.fs1 #screen .content{zoom:1.1} #app.fs2 #screen .content{zoom:1.2}
+#app.dark{--texto:#EEEAF6;--texto2:#BDB6CC;--texto3:#8F88A2;--borde:#3A3350;--sup:#251F33;--fondo:#17131E;--mapa:#1D2A2E;
+  --primario-claro:#322A45;--primario-osc:#D4CAEE;--acento-claro:#3A2638;--acento-osc:#F0C9E8;--coral-claro:#40242B;--azul-claro:#242C3E;
+  --turquesa-claro:#1E3337;--exito-claro:#163329;--alerta-claro:#3A2D16;--peligro-claro:#40242B;--sombra:0 6px 20px rgba(0,0,0,.35);color-scheme:dark}
+#app.dark #screen{background:var(--fondo);color:var(--texto)}
+#app.dark .lnk,#app.dark .seg button,#app.dark .sec{color:#C9BCEB}
+#app.dark .chip{color:#C9D5EE}
+#app.dark input,#app.dark textarea,#app.dark select{color:var(--texto)}
+.fsz{display:flex;gap:6px}.fsz button{flex:1;min-height:40px;border-radius:12px;border:1.5px solid var(--borde);background:var(--sup);color:var(--texto);font-weight:700}
+.fsz button.on{border-color:var(--primario);background:var(--primario-claro);color:var(--primario-osc)}
+.howto{display:flex;gap:8px}.howto div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:11.5px;font-weight:600;color:var(--texto2)}
+.howto b{width:26px;height:26px;border-radius:13px;display:grid;place-items:center;background:var(--acento-claro);color:var(--acento);font-size:13px}
+
 .sbar{height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0 34px;font-size:14px;font-weight:600;z-index:5}
 .sbar .sic{display:flex;gap:6px;align-items:center}
 .sbar.dark{color:#fff;background:var(--oscuro)}
@@ -459,7 +473,7 @@ search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
 pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
 shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
 help:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.4M12 17h.01"/>',
-logout:'<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h10"/>',
+moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',txt:'<path d="M4 7V5h10v2M9 5v14M7 19h4M14 12v-1h6v1M17 11v8M15.5 19h3"/>',bank:'<path d="M3 10h18L12 4 3 10zM5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>',tutorial:'<path d="M12 3v3M5.6 5.6l2.1 2.1M3 12h3M18.4 5.6l-2.1 2.1"/><path d="M10 10l9 4-4 1.2-1.2 4z"/>',logout:'<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h10"/>',
 edit:'<path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/>',
 trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',
 flash:'<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>',
@@ -542,7 +556,7 @@ function seed(){
         {id:'DON-2026-05F8C1',cat:'abrigo',cant:4,donante:'Pedro L.',por:'Luis M. (voluntario)',h:'09:45',f:'Hoy'},
         {id:'DON-2026-04B3A7',cat:'ropa',cant:15,donante:'Lucía V.',por:'Lo trajo el donante',h:'17:30',f:'Ayer'},
         {id:'DON-2026-04A1E0',cat:'agua',cant:30,donante:'Grupo Scout 21',por:'Lo trajo el donante',h:'15:05',f:'Ayer'}]},
-    prefs:{push:true,correo:true,sms:false}
+    prefs:{push:true,correo:true,sms:false,letra:0,oscuro:false}
   };
 }
 const KEY='aynirelief-demo-v4';
@@ -564,8 +578,9 @@ function reset(name,...p){stack=[{name,p}];render('fade')}
 function replace(name,...p){stack[stack.length-1]={name,p};render('fwd')}
 const screenEl=$('#screen');
 let after=null;
+function applyPrefs(){const a=$('#app');if(!a)return;const p=S.prefs||{};a.classList.toggle('fs1',p.letra==1);a.classList.toggle('fs2',p.letra==2);a.classList.toggle('dark',!!p.oscuro)}
 function render(dir='fade'){
-  closeLayer(true);
+  closeLayer(true);applyPrefs();
   const s=tope(); const fn=SC[s.name];
   after=null;
   screenEl.innerHTML=fn?fn(...s.p):'<div class="content">Pantalla no encontrada</div>';
@@ -577,7 +592,7 @@ function render(dir='fade'){
 }
 function refresh(){ // re-pinta la pantalla actual sin animación y conserva el scroll
   const c=$('.content',screenEl); const y=c?c.scrollTop:0;
-  const s=tope(); after=null; screenEl.innerHTML=SC[s.name](...s.p);
+  applyPrefs();const s=tope(); after=null; screenEl.innerHTML=SC[s.name](...s.p);
   const c2=$('.content',screenEl); if(c2)c2.scrollTop=y;
   if(after)after(); save();
 }
@@ -800,7 +815,7 @@ SC['d-inicio']=()=>{
       <button class="btn" data-a="go" data-to="${['EN_RUTA','ACEPTADA'].includes(act.estado)?'d-seg':'d-det'}" data-p="${act.id}">${['EN_RUTA','ACEPTADA'].includes(act.estado)?ic('nav',18)+' Ver seguimiento en vivo':'Ver detalle'}</button></div>`:''}
     <div class="acts">
       <button class="act" data-a="donarNuevo"><span class="ico c">${ic('box')}</span><b>Donar productos</b><span>Alimentos, agua, ropa y más</span></button>
-      <button class="act" data-a="go" data-to="d-dinero"><span class="ico a">${ic('coin')}</span><b>Donar dinero</b><span>Tarjeta o Yape, desde S/ 1</span></button>
+      <button class="act" data-a="go" data-to="d-dinero"><span class="ico a">${ic('coin')}</span><b>Donar dinero</b><span>Tarjeta, Yape o Plin, desde S/ 1</span></button>
     </div>
     <h2 class="sec">Campañas activas <button class="lnk" data-a="go" data-to="d-campanas">Ver todas</button></h2>
     <div class="hscroll">${S.campanas.map(c=>`<button class="card tap camp" data-a="go" data-to="d-campana" data-p="${c.id}"><div class="row between"><span class="chip ${c.dias<=7?'warn':'pur'}">${c.dias} días</span><span class="small muted">${c.donantes} donantes</span></div><b style="font-size:15px">${c.n}</b><div class="prog"><i style="width:${Math.min(100,c.rec/c.meta*100)}%"></i></div><div class="small muted tnum">${solesC(c.rec)} de ${solesC(c.meta)}</div></button>`).join('')}</div>
@@ -960,6 +975,7 @@ SC['d-dinero']=(campId)=>{
   const m=parseFloat(P.monto)||0;const valido=m>=1&&m<=50000;
   const brand=/^4/.test(P.cn)?'VISA':/^5[1-5]/.test(P.cn)?'MASTERCARD':'';
   return `${hdr('Donar dinero',{bell:false})}<div class="content">
+    <div class="howto" aria-label="Cómo funciona"><div><b>1</b>Elige la campaña</div><div><b>2</b>Escribe el monto</div><div><b>3</b>Paga y recibe tu constancia</div></div>
     <button class="card tap" data-a="campSheet" style="flex-direction:row;align-items:center;border-color:var(--primario);border-width:1.5px"><span class="ico">${ic('heart')}</span><span class="grow"><span class="eyebrow">Campaña</span><b style="display:block">${c.n}</b><span class="small muted tnum">${solesC(c.rec)} de ${solesC(c.meta)}</span></span><span class="lnk">Cambiar</span></button>
     <div class="card" style="gap:6px"><span class="eyebrow" style="text-align:center">¿Cuánto quieres donar?</span>
       <div class="amount"><span>S/</span><input id="pgMonto" inputmode="decimal" value="${esc(P.monto)}" data-f="pago.monto" data-live="monto" aria-label="Monto en soles"></div>
@@ -967,12 +983,16 @@ SC['d-dinero']=(campId)=>{
       <div class="err" id="er-monto" style="text-align:center;${m&&!valido?'display:block':''}">El monto debe estar entre S/ 1.00 y S/ 50 000.00.</div>
     </div>
     <h2 class="sec">Método de pago</h2>
-    ${[['tarjeta','Tarjeta de crédito o débito','Visa, Mastercard','card'],['yape','Yape','Con tu celular y código de aprobación','mobile']].map(([k,t,s,i])=>`<button class="radio ${P.met===k?'on':''}" data-a="setD" data-p="pago.met" data-v="${k}"><span class="ico ${k==='yape'?'a':''}">${ic(i)}</span><span class="grow"><b style="display:block">${t}</b><span class="small muted">${s}</span></span><span class="rd"></span></button>`).join('')}
+    ${[['tarjeta','Tarjeta de crédito o débito','Visa, Mastercard','card'],['yape','Yape','Con tu celular y código de aprobación','mobile'],['plin','Plin','Interbank, BBVA, Scotiabank y más','mobile'],['transf','Transferencia bancaria','A la cuenta de la campaña (CCI)','bank']].map(([k,t,s,i])=>`<button class="radio ${P.met===k?'on':''}" data-a="setD" data-p="pago.met" data-v="${k}"><span class="ico ${k==='yape'?'a':k==='plin'?'t':k==='transf'?'b':''}">${ic(i)}</span><span class="grow"><b style="display:block">${t}</b><span class="small muted">${s}</span></span><span class="rd"></span></button>`).join('')}
     ${P.met==='tarjeta'?`<div class="ccard"><div class="row between"><span style="font-weight:700;letter-spacing:.05em">${brand||'TARJETA'}</span>${ic('card',26)}</div><div class="num" id="ccNum">${fmtCard(P.cn)||'•••• •••• •••• ••••'}</div><div class="row between small"><span id="ccName" style="text-transform:uppercase">${esc(P.cname)||'NOMBRE DEL TITULAR'}</span><span id="ccExp" class="tnum">${esc(P.ce)||'MM/AA'}</span></div></div>
       ${field('pgCn','Número de tarjeta',{icon:'card',val:fmtCard(P.cn),f:'pago.cn',ph:'1234 5678 9012 3456',attrs:'inputmode="numeric" data-live="cn" maxlength="19" autocomplete="cc-number"',err:'Revisa el número: debe tener 16 dígitos válidos.'})}
       <div class="row" style="align-items:flex-start">${field('pgCe','Vence',{val:P.ce,f:'pago.ce',ph:'MM/AA',attrs:'inputmode="numeric" maxlength="5" data-live="ce" autocomplete="cc-exp"',err:'Fecha vencida o no válida.'})}${field('pgCv','CVV',{val:P.cv,f:'pago.cv',ph:'123',type:'password',attrs:'inputmode="numeric" maxlength="4" autocomplete="cc-csc"',err:'3 o 4 dígitos.',hint:'Atrás de tu tarjeta'})}</div>
       ${field('pgName','Nombre del titular',{val:P.cname,f:'pago.cname',ph:'Como aparece en la tarjeta',attrs:'data-live="cname" autocomplete="cc-name"',err:'Escribe el nombre del titular.'})}
       <button class="lnk" style="align-self:flex-start" data-a="tarjetaPrueba">Usar tarjeta de prueba</button>`
+    :P.met==='plin'?`${field('pgYt','Celular afiliado a Plin',{icon:'mobile',val:P.yt,f:'pago.yt',ph:'9XX XXX XXX',attrs:'inputmode="tel" maxlength="11"',err:'Debe tener 9 dígitos y empezar con 9.'})}
+      <div class="note">${ic('info',18)}<span>Te llegará una solicitud de pago a la app de tu banco. Apruébala y listo.</span></div>`
+    :P.met==='transf'?`<div class="card" style="gap:4px;background:var(--fondo);border:0"><div class="kv"><span>Banco</span><b>BCP · Cuenta corriente</b></div><div class="kv"><span>Titular</span><b>Asoc. AyniRelief Arequipa</b></div><div class="kv"><span>CCI</span><b class="tnum">002-215-001987654321-55</b></div><button class="btn s" data-a="copiar" data-t="00221500198765432155">${ic('copy',18)} Copiar CCI</button></div>
+      ${field('pgYc','N.° de operación',{icon:'lock',val:P.yc,f:'pago.yc',ph:'Ej. 12345678',attrs:'inputmode="numeric" maxlength="12"',hint:'Lo ves en la constancia de tu banco.',err:'Escribe entre 6 y 12 dígitos.'})}`
     :`${field('pgYt','Celular registrado en Yape',{icon:'mobile',val:P.yt,f:'pago.yt',ph:'9XX XXX XXX',attrs:'inputmode="tel" maxlength="11"',err:'Debe tener 9 dígitos y empezar con 9.'})}
       ${field('pgYc','Código de aprobación',{icon:'lock',val:P.yc,f:'pago.yc',ph:'6 dígitos',attrs:'inputmode="numeric" maxlength="6"',hint:'En Yape: Menú › Código de aprobación.',err:'El código tiene 6 dígitos.'})}`}
     <div class="row between card" style="flex-direction:row;padding:12px 14px"><span><b style="font-size:14px">Donar de forma anónima</b><div class="small muted">Tu nombre no aparecerá en la campaña.</div></span><button class="sw ${P.anon?'on':''}" data-a="toggleD" data-p="pago.anon" role="switch" aria-checked="${P.anon}" aria-label="Donar de forma anónima"></button></div>
@@ -980,7 +1000,7 @@ SC['d-dinero']=(campId)=>{
     <div class="note">${ic('shield',18)}<span>Pago seguro con Culqi. AyniRelief no guarda los datos de tu tarjeta.</span></div>
   </div><div class="foot"><button class="btn a ${valido?'':'off'}" id="pgBtn" data-a="pagar">Donar ${valido?soles(m):''}</button></div>`;
 };
-HELP['d-dinero']='Elige la campaña, el monto y cómo pagar. Para probar con tarjeta, toca “Usar tarjeta de prueba”. Con Yape, cualquier código de 6 dígitos funciona en la demo.';
+HELP['d-dinero']='Elige la campaña, el monto y cómo pagar. Para probar con tarjeta, toca “Usar tarjeta de prueba”. Con Yape, cualquier código de 6 dígitos funciona en la demo. También puedes pagar con Plin o por transferencia (CCI).';
 const fmtCard=v=>(v||'').replace(/\D/g,'').slice(0,16).replace(/(\d{4})(?=\d)/g,'$1 ');
 function luhn(n){let s=0,a=false;for(let i=n.length-1;i>=0;i--){let d=+n[i];if(a){d*=2;if(d>9)d-=9}s+=d;a=!a}return s%10===0}
 
@@ -1031,13 +1051,20 @@ SC.perfil=()=>{
       <button class="li" data-a="privacidad"><span class="ico t">${ic('shield')}</span><span class="grow"><span class="t1" style="display:block">Privacidad y datos personales</span><span class="t2">Ley N.° 29733</span></span>${ic('chev',18)}</button>
       <button class="li" data-a="go" data-to="ayuda"><span class="ico e">${ic('help')}</span><span class="grow"><span class="t1" style="display:block">Ayuda y preguntas frecuentes</span><span class="t2">Soporte y contacto</span></span>${ic('chev',18)}</button>
     </div>
+    <h2 class="sec">Accesibilidad</h2>
+    <div class="card" data-tour="acces" style="gap:12px">
+      <div class="row" style="gap:10px"><span class="ico">${ic('txt')}</span><span class="grow"><b style="display:block;font-size:14px">Tamaño de letra</b><span class="small muted">Agranda textos y botones</span></span></div>
+      <div class="fsz" role="radiogroup" aria-label="Tamaño de letra">${[['0','A','Normal'],['1','A+','Grande'],['2','A++','Muy grande']].map(([v,t,l])=>`<button class="${(S.prefs.letra||0)==v?'on':''}" data-a="setLetra" data-v="${v}" role="radio" aria-checked="${(S.prefs.letra||0)==v}" aria-label="${l}"><span style="font-size:${13+v*3}px">${t}</span></button>`).join('')}</div>
+      <div class="row between" style="gap:10px"><span class="row" style="gap:10px"><span class="ico b">${ic('moon')}</span><span><b style="display:block;font-size:14px">Modo oscuro</b><span class="small muted">Menos brillo de noche</span></span></span><button class="sw ${S.prefs.oscuro?'on':''}" data-a="toggleOscuro" role="switch" aria-checked="${!!S.prefs.oscuro}" aria-label="Modo oscuro"></button></div>
+      <button class="btn s" data-a="tourAqui" id="tourAgain">${ic('tutorial',18)} Ver el tutorial otra vez</button>
+    </div>
     <div class="list"><button class="li" data-a="cambiarRol"><span class="ico w">${ic('refresh')}</span><span class="grow"><span class="t1" style="display:block">Probar con otro rol</span><span class="t2">Donante, voluntario o encargado (demo)</span></span>${ic('chev',18)}</button>
       <button class="li" data-a="logout"><span class="ico c">${ic('logout')}</span><span class="grow"><span class="t1" style="display:block">Cerrar sesión</span></span></button></div>
     <button class="btn t" style="color:var(--peligro)" data-a="eliminarCuenta">Eliminar mi cuenta</button>
     <p class="small muted" style="text-align:center;margin:0">AyniRelief 1.0 · Prototipo de evaluación</p>
   </div>${nav('perfil')}`;
 };
-HELP.perfil='Aquí cambias tus datos, tus notificaciones y tu privacidad. “Probar con otro rol” te deja usar la app como donante, voluntario o encargado.';
+HELP.perfil='Aquí cambias tus datos, tus notificaciones y tu privacidad. En “Accesibilidad” agrandas la letra, activas el modo oscuro o repites el tutorial. “Probar con otro rol” te deja usar la app como donante, voluntario o encargado.';
 
 SC['perfil-ed']=()=>{const u=S.user;return `${hdr('Mis datos',{bell:false})}<div class="content">
   ${field('peNom','Nombre y apellido',{val:u.nombre,icon:'user',err:'Escribe tu nombre (mínimo 3 letras).'})}
@@ -1339,13 +1366,15 @@ const A={
       const mm=/^(\d{2})\/(\d{2})$/.exec(P.ce);if(!mm||+mm[1]<1||+mm[1]>12||new Date(2000+ +mm[2],+mm[1])<new Date()){bad('pgCe');ok=false}
       if(!/^\d{3,4}$/.test(P.cv)){bad('pgCv');ok=false}
       if(P.cname.trim().length<3){bad('pgName');ok=false}}
+    else if(P.met==='plin'){okf('pgYt');if(!/^9\d{8}$/.test(P.yt.replace(/\s/g,''))){bad('pgYt');ok=false}}
+    else if(P.met==='transf'){okf('pgYc');if(!/^\d{6,12}$/.test(P.yc)){bad('pgYc');ok=false}}
     else{okf('pgYt');okf('pgYc');if(!/^9\d{8}$/.test(P.yt.replace(/\s/g,''))){bad('pgYt');ok=false}if(!/^\d{6}$/.test(P.yc)){bad('pgYc');ok=false}}
     if(!ok){toast('Revisa los datos marcados en rojo',{tone:'bad'});return}
     overlay(`<span class="spin dk"></span><b style="font-size:17px">Procesando tu pago seguro…</b><span class="muted small">No cierres la app. Esto toma unos segundos.</span>`);
     await sleep(2000);
     const c=S.campanas.find(x=>x.id===P.camp);c.rec+=m;c.donantes++;
     const id='OP-'+rnd(10000000,99999999);
-    S.pagos.unshift({id,camp:c.id,monto:m,met:P.met==='tarjeta'?'Tarjeta':'Yape',ult:P.met==='tarjeta'?P.cn.slice(-4):P.yt.replace(/\s/g,'').slice(-3),f:fecha()});
+    S.pagos.unshift({id,camp:c.id,monto:m,met:{tarjeta:'Tarjeta',yape:'Yape',plin:'Plin',transf:'Transferencia'}[P.met],ult:P.met==='tarjeta'?P.cn.slice(-4):P.met==='transf'?P.yc.slice(-3):P.yt.replace(/\s/g,'').slice(-3),f:fecha()});
     notif('donante','Pago confirmado',`${soles(m)} para ${c.n}. Operación ${id}.`,'coin',['d-campana',c.id]);
     D.pago=null;stack.pop();go('d-pagook',id);
   },
@@ -1360,6 +1389,8 @@ const A={
     await cargando($('#peBtn'),800);Object.assign(S.user,{nombre:n,correo:m,tel:t.replace(/(\d{3})(\d{3})(\d{3})/,'$1 $2 $3')});back();toast('Datos guardados')},
   pref:el=>{const k=el.dataset.k;S.prefs[k]=!S.prefs[k];el.classList.toggle('on',S.prefs[k]);el.setAttribute('aria-checked',S.prefs[k]);save();toast(`${({push:'Notificaciones push',correo:'Correos',sms:'SMS'})[k]} ${S.prefs[k]?'activados':'desactivados'}`)},
   vehiculoSheet:()=>sheet(`<h3>Vehículo y documentos</h3><div class="card" style="background:var(--fondo);border:0;gap:4px"><div class="kv"><span>Vehículo</span><span>Toyota Yaris · Plata</span></div><div class="kv"><span>Placa</span><span>V7K-482</span></div><div class="kv"><span>DNI</span><span>Verificado</span></div><div class="kv"><span>Licencia</span><span>Vigente hasta 03/2029</span></div></div><div class="note e">${ic('shield',18)}<span>Tu cuenta fue verificada por el administrador el 10 nov.</span></div><button class="btn s" data-a="toastInfo" data-m="Solicitud de cambio enviada al administrador">Solicitar cambio de vehículo</button>`),
+  setLetra:el=>{S.prefs.letra=+el.dataset.v;refresh();toast(['Letra normal','Letra grande','Letra muy grande'][S.prefs.letra],{ms:1600})},
+  toggleOscuro:()=>{S.prefs.oscuro=!S.prefs.oscuro;refresh();toast(S.prefs.oscuro?'Modo oscuro activado':'Modo claro activado',{ms:1600})},
   cambiarRol:()=>sheet(`<h3>Probar con otro rol</h3><p class="small muted" style="margin:0">Cambia de cuenta de prueba sin cerrar la app.</p><div class="stack">${['donante','voluntario','encargado'].map(r=>`<button class="rolec ${S.rol===r?'on':''}" data-a="usarRol" data-rol="${r}"><span class="ico ${r==='donante'?'c':r==='voluntario'?'a':'b'}">${ic(r==='donante'?'heart':r==='voluntario'?'truck':'store')}</span><span class="grow"><b style="display:block">${ROL_N[r]}</b><span class="small muted">${CUENTAS[r].nombre}</span></span>${S.rol===r?'<span class="chip pur plain">Actual</span>':''}</button>`).join('')}</div>`),
   usarRol:el=>{closeLayer(true);entrar(el.dataset.rol)},
   logout:()=>confirmar({t:'¿Cerrar sesión?',d:'Tendrás que ingresar tu correo y contraseña de nuevo.',ok:'Cerrar sesión',icon:'logout',iconTone:'c',onOk:()=>{S.rol=null;S.user=null;D.rolSel=null;setTimeout(()=>{reset('login');toast('Sesión cerrada')},260)}}),
@@ -1427,37 +1458,28 @@ const donPre=()=>{D.don={paso:1,cat:'alimentos',cant:5,vol:'Mediano',desc:'',okE
 const volPre=p=>()=>{S.vol.activa={...SOL_POOL[0],id:'DON-2026-TUTO01',paso:p,ck:[],qr:false,ruta:0}};
 const TOUR={
  donante:[
-  {sc:'d-inicio',sel:'.alertb',t:'Alertas de emergencia',d:'Aquí aparece la emergencia más urgente de Arequipa. Tócala para ver la campaña y qué se necesita.'},
-  {sc:'d-inicio',sel:'.hero',t:'Tu donación en curso',d:'Muestra en qué paso va tu donación. Con “Ver seguimiento en vivo” ves al voluntario en el mapa.'},
-  {sc:'d-inicio',sel:'.act[data-a="donarNuevo"]',t:'Donar productos',d:'Registra alimentos, agua, ropa y más en 4 pasos. Al final recibes un código QR.'},
-  {sc:'d-inicio',sel:'.act[data-to="d-dinero"]',t:'Donar dinero',d:'Aporta a una campaña con tarjeta o Yape desde S/ 1 y recibe tu constancia al instante.'},
-  {sc:'d-donar',pre:donPre,sel:'.cats',t:'Paso 1: elige qué donas',d:'Toca una categoría y luego indica la cantidad y el tamaño del paquete.'},
-  {sc:'d-donar',pre:donPre,sel:'#dnNext',t:'Avanza con “Continuar”',d:'Te lleva al siguiente paso. Con “Atrás” vuelves sin perder lo que escribiste.'},
-  {sc:'d-mapa',sel:'.mapw',t:'Mapa de puntos de acopio',d:'Cada pin es un punto aprobado. Tócalo para ver el horario, qué recibe y cómo llegar.'},
-  {sc:'d-mapa',sel:'.hscroll',t:'Filtra por tipo de donación',d:'Muestra solo los puntos que reciben lo que quieres donar.'},
-  {sc:'d-mis',sel:'.seg',t:'Tus donaciones',d:'Cambia entre activas, finalizadas y en dinero. Toca una donación para ver su QR e historial.'},
-  {sc:'d-mis',sel:'.nav',t:'Menú principal',d:'Desde aquí vas a Inicio, Mapa, Donaciones y Perfil en cualquier momento.'},
-  {sc:'perfil',sel:'.hdr [data-a="help"]',t:'Ayuda en cada pantalla',d:'Si te pierdes, toca “?” y te explicamos qué hacer en esa pantalla.'}],
+  {sc:'d-inicio',sel:'.alertb',t:'Alertas de emergencia',d:'Aquí aparece la emergencia más urgente de Arequipa. Tócala para ver qué se necesita.'},
+  {sc:'d-inicio',sel:'.hero',t:'Sigue tu donación en vivo',d:'Muestra en qué paso va tu donación y, en el mapa, dónde está el voluntario.'},
+  {sc:'d-inicio',sel:'.act[data-a="donarNuevo"]',t:'Donar productos',d:'Alimentos, agua, ropa y más en 4 pasos. Al final recibes un código QR.'},
+  {sc:'d-inicio',sel:'.act[data-to="d-dinero"]',t:'Donar dinero',d:'Desde S/ 1 con tarjeta, Yape, Plin o transferencia. Recibes tu constancia al instante.'},
+  {sc:'d-mapa',sel:'.mapw',t:'Puntos de acopio',d:'Cada pin es un punto aprobado. Tócalo para ver horario, qué recibe y cómo llegar.'},
+  {sc:'d-mis',sel:'.seg',t:'Tus donaciones',d:'Activas, finalizadas y en dinero. Toca una para ver su QR e historial.'},
+  {sc:'perfil',sel:'[data-tour="acces"]',t:'Accesibilidad y tutorial',d:'Agranda la letra, activa el modo oscuro o repite esta guía cuando quieras.'}],
  voluntario:[
   {sc:'v-sol',sel:'[data-a="volDisp"]',t:'Tu disponibilidad',d:'Actívala para recibir solicitudes cercanas. Desactívala cuando no puedas manejar.'},
-  {sc:'v-sol',sel:'.req .ring',t:'Tiempo para aceptar',d:'Cada solicitud vence. El círculo coral muestra cuánto tiempo te queda para responder.'},
-  {sc:'v-sol',sel:'.req .note',t:'Privacidad del donante',d:'La dirección exacta y el celular del donante solo se muestran cuando aceptas.'},
-  {sc:'v-sol',sel:'[data-a="solAceptar"]',t:'Aceptar la solicitud',d:'La recolección pasa a ser tuya y verás los datos para llegar al domicilio.'},
-  {sc:'v-sol',sel:'[data-a="solRechazar"]',t:'Rechazar',d:'Elige un motivo. Si te equivocas, puedes deshacerlo durante unos segundos.'},
-  {sc:'v-rec',pre:volPre(1),sel:'.steps4',t:'Los 4 pasos de la recolección',d:'Ir al domicilio, recoger, llevar al punto y entregar. La barra coral marca dónde estás.'},
-  {sc:'v-rec',pre:volPre(1),sel:'.card .row [data-a="llamar"]',t:'Contacta al donante',d:'Llámalo o envíale un mensaje rápido si no encuentras la dirección.'},
-  {sc:'v-rec',pre:volPre(1),sel:'button.btn[data-a="recPaso"]',t:'Avanza cuando llegues',d:'Toca “Llegué al domicilio” cuando estés en la puerta del donante.'},
-  {sc:'v-rec',pre:volPre(2),sel:'[data-a="recQR"]',t:'Verifica con el QR',d:'Revisa el paquete y escanea el QR del donante. Así queda registrado que lo recogiste.'},
-  {sc:'v-hist',sel:'.stats',t:'Tu impacto',d:'Cuántas recolecciones hiciste, cuánto trasladaste y los kilómetros recorridos.'},
-  {sc:'perfil',sel:'.nav',t:'Menú principal',d:'Solicitudes, Recolección, Historial y Perfil, siempre a un toque.'}],
+  {sc:'v-sol',sel:'.req .ring',t:'Tiempo para aceptar',d:'Cada solicitud vence. El círculo coral muestra cuánto tiempo te queda.'},
+  {sc:'v-sol',sel:'[data-a="solAceptar"]',t:'Aceptar la solicitud',d:'Recién al aceptar ves la dirección y el celular del donante.'},
+  {sc:'v-rec',pre:volPre(1),sel:'.steps4',t:'Los 4 pasos',d:'Ir al domicilio, recoger, llevar al punto y entregar. La barra coral marca dónde estás.'},
+  {sc:'v-rec',pre:volPre(1),sel:'button.btn[data-a="recPaso"]',t:'Avanza con un solo botón',d:'Toca “Llegué al domicilio” cuando estés en la puerta. El botón cambia en cada paso.'},
+  {sc:'v-rec',pre:volPre(2),sel:'[data-a="recQR"]',t:'Verifica con el QR',d:'Revisa el paquete y escanea el QR del donante para registrar la recogida.'},
+  {sc:'perfil',sel:'[data-tour="acces"]',t:'Accesibilidad y tutorial',d:'Agranda la letra, activa el modo oscuro o repite esta guía cuando quieras.'}],
  encargado:[
   {sc:'e-inicio',sel:'[data-a="encAbierto"]',t:'Abre o cierra tu punto',d:'Si lo cierras, aparece como cerrado en el mapa de los donantes.'},
-  {sc:'e-inicio',sel:'.cap',t:'Capacidad usada',d:'Muestra qué tan lleno está tu local. Al 90 % dejamos de enviarte donaciones.'},
-  {sc:'e-inicio',sel:'button.btn[data-to="e-scan"]',t:'Escanear una donación',d:'Lee el QR del paquete o del voluntario para registrar que la recibiste.'},
+  {sc:'e-inicio',sel:'.cap',t:'Capacidad usada',d:'Qué tan lleno está tu local. Al 90 % dejamos de enviarte donaciones.'},
+  {sc:'e-inicio',sel:'button.btn[data-to="e-scan"]',t:'Escanear una donación',d:'Lee el QR del paquete para registrar que la recibiste.'},
   {sc:'e-inicio',sel:'[data-tour="camino"]',t:'Donaciones en camino',d:'Lo que llegará hoy a tu punto. Toca una para recibirla directamente.'},
-  {sc:'e-recs',sel:'.inp',t:'Busca recepciones',d:'Encuentra cualquier donación recibida por código, donante o tipo.'},
-  {sc:'perfil',sel:'[data-to="e-punto"]',t:'Configura tu punto',d:'Cambia días, horario, categorías y capacidad. Los donantes lo ven al instante.'},
-  {sc:'perfil',sel:'.nav',t:'Menú principal',d:'Inicio, Escanear, Recepciones y Perfil, siempre a un toque.'}]};
+  {sc:'perfil',sel:'[data-to="e-punto"]',t:'Configura tu punto',d:'Días, horario, categorías y capacidad. Los donantes lo ven al instante.'},
+  {sc:'perfil',sel:'[data-tour="acces"]',t:'Accesibilidad y tutorial',d:'Agranda la letra, activa el modo oscuro o repite esta guía cuando quieras.'}]};
 function tourPrep(rol){
   if(rol==='donante'){if(!S.don.some(d=>['EN_RUTA','ACEPTADA'].includes(d.estado)))S.don.unshift({id:'DON-2026-TUTO02',cat:'ropa',cant:12,vol:'Mediano',desc:'',op:'B',punto:'p1',dir:'Calle Los Arces 214, Cayma',franja:'Hoy · 14:00 a 17:00',estado:'EN_RUTA',fase:.4,creada:Date.now(),tl:[['PENDIENTE','Registrada',hora()],['ACEPTADA','Luis M. aceptó la recolección',hora()],['RECOGIDA','Paquete recogido',hora()]]});D.mapa=null;D.mis={tab:'act'}}
   if(rol==='voluntario'){S.vol.disp=true;S.vol.activa=null;if(!S.vol.sols.some(s=>s.estado==='NUEVA'))S.vol.sols.unshift({...SOL_POOL[0],id:'DON-2026-TUTO01',estado:'NUEVA',vence:Date.now()+TIEMPO_SOL*1000})}
@@ -1490,7 +1512,7 @@ function drawTour(el,st,n){
   const hand=$('.t-hand',box);hand.style.left=(cx-20)+'px';hand.style.top=(cy-5)+'px';hand.classList.remove('tap');void hand.offsetWidth;hand.classList.add('tap');
   const rp=$('.t-ripple',box);rp.style.left=cx+'px';rp.style.top=cy+'px';rp.classList.remove('go');void rp.offsetWidth;rp.classList.add('go');
   const tip=$('.t-tip',box);
-  tip.innerHTML=`<div class="row between"><span class="t-step">Paso ${T.i+1} de ${n} · ${ROL_N[T.rol].replace(' de acopio','')}</span><button class="lnk" data-a="tourEnd">Saltar tutorial</button></div><div class="t-bar"><i style="width:${(T.i+1)/n*100}%"></i></div><h4>${st.t}</h4><p>${st.d}</p><span class="t-tap">${ic('info',14)} También puedes tocar el botón resaltado para avanzar.</span><div class="row">${T.i>0?'<button class="btn s" data-a="tourPrev">Anterior</button>':''}<button class="btn a" data-a="tourNext">${T.i===n-1?'Terminar':'Siguiente'}</button></div>`;
+  tip.innerHTML=`<div class="row between"><span class="t-step">Paso ${T.i+1} de ${n} · ${ROL_N[T.rol].replace(' de acopio','')}</span><button class="lnk" data-a="tourEnd">Saltar tutorial</button></div><div class="t-bar"><i style="width:${(T.i+1)/n*100}%"></i></div><h4>${st.t}</h4><p>${st.d}</p><span class="t-tap">${ic('info',14)} ${T.i===0?'Esto es una guía: los botones resaltados no hacen cambios. Toca “Siguiente” para avanzar.':'También puedes tocar el botón resaltado para avanzar.'}</span><div class="row">${T.i>0?'<button class="btn s" data-a="tourPrev">Anterior</button>':''}<button class="btn a" data-a="tourNext">${T.i===n-1?'Terminar':'Siguiente'}</button></div>`;
   tip.classList.remove('in');void tip.offsetWidth;tip.classList.add('in');
   const th=tip.offsetHeight,below=a.height-(y+h),above=y;
   if(below>=th+64){tip.style.top=(y+h+56)+'px';tip.style.bottom='auto'}
@@ -1568,7 +1590,7 @@ const DEMOS={
   cap('Primer uso: bienvenida en 3 pantallas');await sleep(1500);await dtap('[data-a="onbGo"]',1100);await dtap('[data-a="onbGo"]',1100);await dtap('[data-a="onbSkip"]',1000);
   cap('Iniciar sesión: cuentas de prueba por rol');await dtap('button.opt[data-rol="donante"]',800);await dtap('#lgBtn',1800);
   cap('El tutorial empieza solo según el rol que ingresó');await sleep(900);$('#dHand').style.display='none';
-  cap('Resalta cada botón y explica qué hace; se puede saltar');for(let i=0;i<6;i++){await sleep(1900);(await dwf('.t-tip [data-a="tourNext"]')).click()}
+  cap('Resalta cada botón y explica qué hace; se puede saltar');for(let i=0;i<7;i++){await sleep(1900);(await dwf('.t-tip [data-a="tourNext"]')).click()}
   await sleep(1500);cap('Fin del tutorial');}
 };
 async function runDemo(k){
